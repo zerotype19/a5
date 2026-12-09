@@ -63,7 +63,7 @@ type CompleteResponse =
     }
   | { success: false; error?: string; message?: string };
 
-export function ProjectIntakeForm({ initialService, contextLabel, availabilityReview }: {initialService?: ServiceId; contextLabel?: string; availabilityReview?: boolean}) {
+export function ProjectIntakeForm({ initialService, contextLabel }: {initialService?: ServiceId; contextLabel?: string}) {
   const [step, setStep] = useState<IntakeStep>("service");
   const [state, setState] = useState<ProjectIntakeState>({...INITIAL_INTAKE_STATE, ...(initialService ? {serviceId: initialService, serviceSelectionStatus: "SELECTED" as const} : {})});
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -375,6 +375,7 @@ export function ProjectIntakeForm({ initialService, contextLabel, availabilityRe
         <p className={styles.lede}>
           Tell us what you need, and we’ll help find a local pro for the job.
         </p>
+        <p className={styles.reassurance}>Free to request. No obligation to hire.</p>
         <p className={styles.phoneAlt}>
           Prefer to talk?{" "}
           <a href={phoneTelHref(SITE.phone)} data-cta="intake-phone-alt">
@@ -383,7 +384,6 @@ export function ProjectIntakeForm({ initialService, contextLabel, availabilityRe
         </p>
       </div>
 
-      {availabilityReview ? <p className={styles.contextHint}>A5 reviews and forwards your request to a local vendor. The vendor discusses the work and scheduling with you; this request is not a booking.</p> : null}
       {contextLabel ? <p className={styles.contextHint}>Your starting point: {contextLabel}. You can change any details below.</p> : null}
       <IntakeProgress step={step} />
 

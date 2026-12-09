@@ -1,3 +1,4 @@
+import { MobileActions } from "@/components/marketing/MobileActions";
 import {TownServices} from "./TownServices";
 import {getCountyBySlug} from "@config/counties";
 import { ArrowIcon } from "@/components/ArrowIcon";
@@ -45,6 +46,13 @@ export function AuthorityPage({ page, children, discoveryPages }: Props) {
   ];
 
   const county = page.page_type === "CORE" ? getCountyBySlug(page.slug) : undefined;
+  const pageRequestHref = requestHref({
+    county: county?.id,
+    service: page.primary_service_id,
+    location: page.primary_location_id,
+    problem: page.problem?.slug,
+  });
+  const isArticle = ["PROBLEM", "GUIDE", "COST_GUIDE", "COMPARISON", "PROJECT"].includes(page.page_type);
   if(county) schemas.push({
     "@context":"https://schema.org", "@type":"CollectionPage",
     name:page.title, description:page.meta_description, url:buildCanonicalUrl(path),
@@ -114,14 +122,15 @@ export function AuthorityPage({ page, children, discoveryPages }: Props) {
             {!townLocation && <aside className={styles.articleAside}>
               {outline.length > 1 && <nav aria-label="On this page"><h2>On this page</h2><ol>{outline.map(item => <li key={item.id}><a href={`#${item.id}`}>{item.label}</a></li>)}</ol></nav>}
               {outline.length > 1 && <details className={styles.mobileContents}><summary>On this page</summary><nav aria-label="Guide contents"><ol>{outline.map(item => <li key={item.id}><a href={`#${item.id}`}>{item.label}</a></li>)}</ol></nav></details>}
-              <div className={styles.helpCard}><h2>Ready to get started?</h2><p>{page.page_type === "COST_GUIDE" ? "Tell us what you need, and we’ll help find a local pro for the job." : "Tell us what you need, and we’ll help find a local pro for the job."}</p><Button href={requestHref({ county: page.page_type === 'CORE' ? getCountyBySlug(page.slug)?.id : undefined, service: page.primary_service_id, location: page.primary_location_id, problem: page.problem?.slug })}>Find a home pro <ArrowIcon /></Button></div>
+              <div className={styles.helpCard}><h2>Ready to get started?</h2><p>{page.page_type === "COST_GUIDE" ? "Tell us what you need, and we’ll help find a local pro for the job." : "Tell us what you need, and we’ll help find a local pro for the job."}</p><Button href={pageRequestHref}>Find a home pro <ArrowIcon /></Button></div>
             </aside>}
-            <div className={styles.articleBody}><AuthoritySections page={page} sectionRange={townLocation ? [1] : undefined} includeAnswer={!townLocation} layout={townLocation ? "townDetails" : undefined} />{children}</div>
+            <div className={styles.articleBody}><AuthoritySections page={page} sectionRange={townLocation ? [1] : undefined} includeAnswer={!townLocation} layout={townLocation ? "townDetails" : undefined} requestActionHref={isArticle ? pageRequestHref : undefined} />{children}</div>
           </div>
         </>}
 
         <ContentDiscovery page={page} pages={discoveryPages} />
       </div>
+      <MobileActions href={pageRequestHref} />
     </main>
   );
 }

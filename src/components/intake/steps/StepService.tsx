@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import { SERVICES } from "@config/services";
 import type { ServiceId } from "@config/services";
 import styles from "../intake.module.css";
@@ -20,11 +21,31 @@ export function StepService({
   onSelectNotSure,
 }: Props) {
   const errorId = "service-error";
+  const choicesId = useId();
+  const selectedService = state.serviceSelectionStatus === "SELECTED"
+    ? SERVICES.find((service) => service.id === state.serviceId)
+    : undefined;
+  const [showChoices, setShowChoices] = useState(!selectedService);
+  const choicesVisible = !selectedService || showChoices;
 
   return (
     <fieldset className={styles.panel} aria-describedby={errors.serviceSelectionStatus || errors.serviceId ? errorId : undefined}>
       <legend className={styles.stepTitle}>What can we help with?</legend>
-      <p className={styles.stepHint}>
+      {selectedService && (
+        <div className={styles.selectedService}>
+          <strong>{selectedService.name}</strong>
+          <button
+            type="button"
+            className={styles.changeService}
+            aria-expanded={choicesVisible}
+            aria-controls={choicesId}
+            onClick={() => setShowChoices((visible) => !visible)}
+          >
+            {choicesVisible ? "Hide services" : "Change service"}
+          </button>
+        </div>
+      )}
+      <p className={styles.stepHint} hidden={!choicesVisible}>
         You don&apos;t need to know the right trade. Pick a service, or choose
         Not sure and describe what is happening.
       </p>
@@ -35,7 +56,7 @@ export function StepService({
         </p>
       )}
 
-      <div className={styles.choiceGrid}>
+      <div className={styles.choiceGrid} id={choicesId} hidden={!choicesVisible}>
         <button
           type="button"
           className={`${state.serviceSelectionStatus === "NOT_SURE" ? styles.choiceSelected : styles.choice} ${styles.unsureFull}`}

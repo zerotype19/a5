@@ -32,6 +32,13 @@
   max-width: 34rem;
 }
 
+.reassurance {
+  margin-top: var(--space-3);
+  color: var(--color-accent);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
 .phoneAlt {
   margin-top: var(--space-3);
   font-size: 0.95rem;
@@ -121,6 +128,33 @@ legend.stepTitle, legend.label { margin-bottom: var(--space-3); }
   color: var(--color-ink-soft);
   font-size: 0.975rem;
 }
+
+.selectedService {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: .75rem 1rem;
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-md);
+}
+
+.changeService {
+  min-height: 44px;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.choiceGrid[hidden] { display: none; }
 
 .choiceGrid {
   display: grid;

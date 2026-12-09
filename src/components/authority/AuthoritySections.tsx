@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button";
 import {getCountyBySlug} from "@config/counties";
 import { ArrowIcon } from "@/components/ArrowIcon";
 import { sectionHeading } from "@/lib/authority/outline";
@@ -53,10 +54,11 @@ type Props = {
   page: PublicContentPage;
   sectionRange?: readonly [start: number, end?: number];
   includeAnswer?: boolean;
+  requestActionHref?: string;
   layout?: "townProjects" | "townDetails" | "townAnswer";
 };
 
-export function AuthoritySections({ page, sectionRange, includeAnswer = true, layout }: Props) {
+export function AuthoritySections({ page, sectionRange, includeAnswer = true, layout, requestActionHref }: Props) {
   return (
     <div className={[styles.stack, layout ? styles[layout] : ""].filter(Boolean).join(" ")}>
       {includeAnswer && page.primary_question && page.direct_answer ? (
@@ -67,6 +69,13 @@ export function AuthoritySections({ page, sectionRange, includeAnswer = true, la
           <p className={styles.answer}>{page.direct_answer}</p>
         </section>
       ) : null}
+
+      {requestActionHref && (
+        <section className={styles.requestAction} aria-label="Get help with your project">
+          <div><h2>Need help with this project?</h2><p>Free to request. No obligation to hire.</p></div>
+          <Button href={requestActionHref}>Find a home pro <ArrowIcon /></Button>
+        </section>
+      )}
 
       {page.sections.map((section, index) => (
         sectionRange && (index < sectionRange[0] || (sectionRange[1] !== undefined && index >= sectionRange[1])) ? null :
