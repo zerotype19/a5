@@ -10,3 +10,5 @@
 .consent button:first-child{background:#eaf2df;color:var(--color-ink);border-color:#eaf2df}
 .consent button:disabled{opacity:.65;cursor:default}
 @media(max-width:700px){.mobile{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:#faf8f2f5;border-top:1px solid var(--color-line);gap:.8rem}.mobile a{flex:1;min-width:0;white-space:nowrap;text-align:center;padding:.75rem .5rem;text-decoration:none;border:1px solid var(--color-accent);border-radius:4px;color:var(--color-accent);font-size:.85rem}.mobile a:last-child{flex:1.3;background:var(--color-accent);color:#fff}}
+
+@supports not selector(:has(*)) { .mobile[data-mobile-actions="page"] { display: none; } }
