@@ -1,5 +1,5 @@
 import { NETWORK_CONSENT_VERSION } from "../network/policy.ts";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { verifyTurnstileToken } from "../turnstile/verify.ts";
 import type { SubmitProjectResult } from "./submit-types.ts";
 import {
@@ -82,8 +82,8 @@ export async function submitProjectRequest(
   } catch (error) {
     const code =
       error instanceof Error ? error.message : "persistence_failed";
-    if (code === "supabase_not_configured") {
-      console.error("[submit] supabase not configured");
+    if (code === "database_binding_missing") {
+      console.error("[submit] database binding missing");
       return { success: false, error: "configuration" };
     }
     console.error("[submit] persistence failed", code);
@@ -95,7 +95,7 @@ async function persistSubmission(
   submissionKey: string,
   value: ValidatedSubmission,
 ): Promise<string> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const network = process.env.ENABLE_NETWORK_FOLLOWUP === "true";
   const launch = process.env.ENABLE_LAUNCH_PIPELINE === "true";
   const { data, error } = await admin.rpc(network ? "submit_network_request" : launch ? "submit_project_request_with_acquisition" : "submit_project_request", {

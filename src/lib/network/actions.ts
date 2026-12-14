@@ -2,7 +2,7 @@
 import {redirect} from 'next/navigation';
 import {revalidatePath} from 'next/cache';
 import {resolveAdminAccess} from '../admin/authorize.ts';
-import {getSupabaseAdmin} from '../supabase/admin.ts';
+import {getDatabase} from '../db/client.ts';
 import {hashOpportunityToken,isOpportunityToken} from '../opportunity/token.ts';
 import {loadCheckin,sendNetworkCheckin} from './checkin.ts';
 import {validateReport} from './policy.ts';
@@ -11,13 +11,13 @@ export async function submitCheckin(form:FormData){
  const token=String(form.get('token')??'');const view=await loadCheckin(token);if(!view)redirect('/check-in/unavailable');
  const checked=validateReport({contact:form.get('contact'),outcome:form.get('outcome'),rating:form.get('rating'),note:form.get('note')??'',helpRequested:form.get('helpRequested')==='on'},view.party,view.accepted);
  if(!checked.ok)redirect(`/check-in/${token}?error=${encodeURIComponent(checked.error)}`);
- const {data,error}=await getSupabaseAdmin().rpc('submit_network_report',{p_token_hash:hashOpportunityToken(token),p_contact:checked.contact,p_outcome:checked.outcome,p_rating:checked.rating,p_note:checked.note,p_help_requested:checked.helpRequested});
+ const {data,error}=await getDatabase().rpc('submit_network_report',{p_token_hash:hashOpportunityToken(token),p_contact:checked.contact,p_outcome:checked.outcome,p_rating:checked.rating,p_note:checked.note,p_help_requested:checked.helpRequested});
  const row=Array.isArray(data)?data[0]:data;if(error||!row?.ok)redirect(`/check-in/${token}?error=${encodeURIComponent('We could not save that update. Check the answers and try again.')}`);
  revalidatePath('/admin/queue');revalidatePath(`/check-in/${token}`);redirect(`/check-in/${token}?saved=1`);
 }
 export async function stopCheckins(form:FormData){
  const token=String(form.get('token')??'');if(process.env.ENABLE_NETWORK_FOLLOWUP!=='true'||!isOpportunityToken(token))redirect('/check-in/unavailable');
- const {data,error}=await getSupabaseAdmin().rpc('stop_network_checkins',{p_token_hash:hashOpportunityToken(token)});
+ const {data,error}=await getDatabase().rpc('stop_network_checkins',{p_token_hash:hashOpportunityToken(token)});
  if(error||data!==true)redirect(`/check-in/${token}?error=${encodeURIComponent('Could not update your preference. Please contact A5.')}`);
  revalidatePath(`/check-in/${token}`);redirect(`/check-in/${token}?stopped=1`);
 }
@@ -26,7 +26,7 @@ export async function networkAdminAction(form:FormData){
  const leadId=String(form.get('leadId')??''),assignmentId=String(form.get('assignmentId')??''),action=String(form.get('action')??'');
  if(process.env.ENABLE_NETWORK_FOLLOWUP!=='true'||!uuid.test(leadId))redirect('/admin/queue');
  const back=(kind:string,message:string):never=>redirect(`/admin/leads/${leadId}?${kind}=${encodeURIComponent(message)}#network`);
- const db=getSupabaseAdmin();
+ const db=getDatabase();
  if(action==='permission'){
   const reason=String(form.get('reason')??'').trim();
   if(form.get('homeownerRequested')!=='on'||!reason||reason.length>1000)back('error','Record when and how the homeowner requested follow-up.');

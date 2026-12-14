@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className={styles.sectionTitle}>Vendor signups</h2>
-      <p className={styles.body}>Businesses can submit a name, contact person, email, optional phone and website, services, operating towns and optional project preferences. We store this information and the submitted permission to receive project emails in our private Supabase operations database. A5 uses it to maintain vendor records and manually forward relevant requests. Signup details are not a public directory listing or a marketing subscription. Contact A5 to correct your information or stop receiving requests.</p>
+      <p className={styles.body}>Businesses can submit a name, contact person, email, optional phone and website, services, operating towns and optional project preferences. We store this information and the submitted permission to receive project emails in our private operations database on Cloudflare. A5 uses it to maintain vendor records and manually forward relevant requests. Signup details are not a public directory listing or a marketing subscription. Contact A5 to correct your information or stop receiving requests.</p>
 
       <h2 className={styles.sectionTitle}>How we use it</h2>
       <p className={styles.body}>
@@ -57,8 +57,8 @@ export default function PrivacyPage() {
       <h2 className={styles.sectionTitle}>Where it is stored</h2>
       <p className={styles.body}>
         The site is hosted on Cloudflare. Project requests and account data for
-        A5 operations are stored in Supabase. Photos go to a private storage
-        bucket. Cloudflare Turnstile is used to check that a submission is not
+        A5 operations are stored in Cloudflare D1. Photos go to a private Cloudflare R2
+        bucket. Cloudflare Access protects admin sign-in. Cloudflare Turnstile is used to check that a submission is not
         an automated abuse attempt. Those providers process the information
         only so A5 can operate the site and the request.
       </p>

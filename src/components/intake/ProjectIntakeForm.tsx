@@ -169,6 +169,8 @@ export function ProjectIntakeForm({ initialService, contextLabel }: {initialServ
       const uploaded = await uploadPhotoToSignedUrl({
         path: slot.path,
         token: slot.token,
+        signedUrl: slot.signedUrl,
+        submissionKey,
         file: photo.file,
         contentType: slot.mimeType,
       });

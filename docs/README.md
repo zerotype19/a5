@@ -12,7 +12,11 @@ Canonical public site: [https://www.a5homeservices.com/](https://www.a5homeservi
 | [`/docs/migrations/`](./migrations/) | Migration CHANGE / REASON / ROLLBACK notes |
 | [`/config/`](../config/) | Approved services, locations, and site identity registries |
 
-## Current plan
+## Cloudflare migration
+
+The December 14 source migration uses native D1/R2/Access. Read [the migration task](migration/CLOUDFLARE-D1-TASK.md), [auth/storage checklist](migration/AUTH-STORAGE.md) and [snapshot/recovery tools](../scripts/migration/README.md). The Supabase runtime client and old release entry points are disabled. Deployment and shutdown need their own verification receipts.
+
+## Historical rollout plan
 
 The public foundation and approved authority expansion are released. Start with [the completion audit](launch/PLAN-COMPLETION-AUDIT-2026-10-07.md), [current production release evidence](operations/RELEASE-2026-10-07.md), and [the operations completion task](operations/TASK.md). Historical Day 0 and task documents describe their original milestones, not current production readiness. Paid pilot spending remains deferred. The three-town content expansion is published; see [wave 2 release evidence](expansion-wave-2/RELEASE.md).
 

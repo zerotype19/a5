@@ -1,6 +1,6 @@
 import { validateSignup, SIGNUP_CONSENT_VERSION } from './validation.ts';
 import { verifyTurnstileToken } from '../turnstile/verify.ts';
-import { getSupabaseAdmin } from '../supabase/admin.ts';
+import { getDatabase } from '../db/client.ts';
 
 type Dependencies = {
   enabled:()=>boolean;
@@ -11,7 +11,7 @@ const defaults:Dependencies={
   enabled:()=>process.env.ENABLE_VENDOR_SIGNUP==='true',
   verify:verifyTurnstileToken,
   save:async(key,payload)=>{
-    const {data,error}=await getSupabaseAdmin().rpc('submit_vendor_signup',{p_submission_key:key,p_payload:payload,p_consent_version:SIGNUP_CONSENT_VERSION});
+    const {data,error}=await getDatabase().rpc('submit_vendor_signup',{p_submission_key:key,p_payload:payload,p_consent_version:SIGNUP_CONSENT_VERSION});
     if(error) return {ok:false};
     const row=Array.isArray(data)?data[0]:data;
     return {ok:row?.ok===true,code:row?.error_code};

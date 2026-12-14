@@ -1,3 +1,7 @@
+// Retained as historical evidence. Stop before any former-database read or write.
+import { getSupabaseAdmin as retiredSupabase } from "../src/lib/supabase/admin.ts";
+retiredSupabase();
+
 /**
  * A5-008 live non-prod matrix.
  * Exits 2 when Supabase credentials are not in the environment.

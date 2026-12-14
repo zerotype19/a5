@@ -3,7 +3,7 @@
 import {vendorContactState} from "./vendor-contact.ts";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { resolveAdminAccess } from "./authorize.ts";
 import {
   parseVendorCandidateCsv,
@@ -31,7 +31,7 @@ export async function importVendorCandidates(
     text = await file.text();
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const existing = await db.from("vendors").select("business_name");
   if (existing.error) {
     return {

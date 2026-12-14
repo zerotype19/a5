@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SERVICES, type ServiceId } from "../../../config/services.ts";
-import { LOCATIONS, type LocationId } from "../../../config/locations.ts";import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { LOCATIONS, type LocationId } from "../../../config/locations.ts";import { getDatabase } from "../db/client.ts";
 import { resolveAdminAccess } from "./authorize.ts";
 import { validateOutcome } from "./outcomes.ts";
 import type { LeadStatus } from "../db/schema.ts";
@@ -92,7 +92,7 @@ export async function transitionLeadStatus(formData: FormData): Promise<void> {
     redirectWith(leadId, "error", "That status transition is not allowed.");
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const { data, error } = await db.rpc("admin_transition_lead_status", {
     p_lead_id: leadId,
     p_expected_status: expectedStatus,
@@ -130,7 +130,7 @@ export async function classifyLeadService(formData: FormData): Promise<void> {
     redirectWith(leadId, "error", "Select an approved service.");
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const { data, error } = await db.rpc("admin_classify_lead_service", {
     p_lead_id: leadId,
     p_service_id: serviceId,
@@ -172,7 +172,7 @@ export async function classifyLeadLocation(formData: FormData): Promise<void> {
     redirectWith(leadId, "error", "Select an approved location.");
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const { data, error } = await db.rpc("admin_classify_lead_location", {
     p_lead_id: leadId,
     p_location_id: locationId,
@@ -216,7 +216,7 @@ export async function addLeadNote(formData: FormData): Promise<void> {
     );
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const { data, error } = await db.rpc("admin_add_lead_note", {
     p_lead_id: leadId,
     p_body: validated.body,
@@ -249,7 +249,7 @@ export async function recordLeadOutcome(formData: FormData): Promise<void> {
   if (!isLeadStatus(from) || !isLeadStatus(to) || !Number.isFinite(Date.parse(updatedAt))) redirectWith(leadId, "error", "Invalid outcome request.");
   const result = validateOutcome({from, to, estimated:String(formData.get("estimated") ?? ""), actual:String(formData.get("actual") ?? ""), reason:String(formData.get("reason") ?? ""), followUp:String(formData.get("followUp") ?? "")});
   if (!result.ok) redirectWith(leadId, "error", result.error);
-  const {data,error} = await getSupabaseAdmin().rpc("admin_record_lead_outcome", {
+  const {data,error} = await getDatabase().rpc("admin_record_lead_outcome", {
     p_lead_id:leadId, p_expected_status:from, p_expected_updated_at:updatedAt,
     p_to_status:to, p_actor_user_id:admin.userId, p_estimated_value:result.estimated,
     p_actual_value:result.actual, p_loss_reason:result.reason, p_follow_up_at:result.followUp,

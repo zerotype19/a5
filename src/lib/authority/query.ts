@@ -1,10 +1,10 @@
 /**
  * Public content data access (A5-G001).
- * Uses anon key + RLS — never service-role for public reads.
+ * Uses a restricted D1 public query client with explicit publication filters.
  * Never queries customers, leads, notes, photos, or admin_users.
  */
 
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {getPublicDatabase} from "../db/client.ts";
 import type {
   ContentPageRecord,
   ContentRelationship,
@@ -46,14 +46,7 @@ export function assertAuthorityQueryIsPublic(table: string): void {
   }
 }
 
-function getAnonClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anon) return null;
-  return createClient(url, anon, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+const getAnonClient = getPublicDatabase;
 
 type ContentPageRow = Omit<ContentPageRecord, "sections"> & {
   sections: unknown;

@@ -1,28 +1,10 @@
 /**
- * Server-only Supabase client using the service-role key.
- * Never import this module from Client Components or shared browser code.
+ * Historical script type boundary only. The running app uses native D1 bindings.
+ * Retired scripts must not reconnect to the former Supabase project, even if an
+ * old environment file is loaded. Keep this fail-closed stub for archived tools.
  */
-
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-
-let cached: SupabaseClient | null = null;
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export function getSupabaseAdmin(): SupabaseClient {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-
-  if (!url || !serviceRoleKey) {
-    throw new Error("supabase_not_configured");
-  }
-
-  if (!cached) {
-    cached = createClient(url, serviceRoleKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    });
-  }
-
-  return cached;
+  throw new Error("legacy_retired: Supabase operations are disabled; use the verified D1 workflow.");
 }

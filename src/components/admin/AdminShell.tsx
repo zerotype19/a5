@@ -1,11 +1,10 @@
 "use client";
+import { SITE } from "@config/site";
 import { ArrowIcon } from "@/components/ArrowIcon";
 
-import { useState } from "react";
 import { Brand } from "../Brand";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { usePathname } from "next/navigation";
 import styles from "./admin.module.css";
 
 const NAV = [
@@ -23,34 +22,15 @@ export function AdminShell({
   children: React.ReactNode;
   email: string | null;
 }) {
-  const [signingOut, setSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState("");
   const pathname = usePathname();
-  const router = useRouter();
-
-  async function signOut() {
-    setSigningOut(true);
-    setSignOutError("");
-    try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
-      router.replace("/admin/login");
-      router.refresh();
-    } catch {
-      setSignOutError("Could not sign out. Please try again.");
-      setSigningOut(false);
-    }
-  }
 
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#operations-content">Skip to workspace</a>
       <header className={styles.topbar}>
         <Brand href="/admin" context="Operations" />
-        <div className={styles.account}><span>{email ?? "Internal workspace"}</span><Link href="/">View website <ArrowIcon direction="up-right" /></Link><button type="button" className={styles.signOut} onClick={signOut} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button></div>
+        <div className={styles.account}><span>{email ?? "Internal workspace"}</span><Link href="/">View website <ArrowIcon direction="up-right" /></Link><a className={styles.signOut} href={`/cdn-cgi/access/logout?returnTo=${encodeURIComponent(SITE.url)}`}>Sign out</a></div>
       </header>
-      {signOutError && <p role="alert" className={styles.flashError}>{signOutError}</p>}
       <div className={styles.workspace}>
         <nav className={styles.nav} aria-label="Operations">
           {NAV.map((item) => {

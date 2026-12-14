@@ -1,3 +1,7 @@
+// Retained as historical evidence. Stop before any former-database read or write.
+import { getSupabaseAdmin as retiredSupabase } from "../src/lib/supabase/admin.ts";
+retiredSupabase();
+
 /** Explicit --publish required. Run with Node --env-file pointing to the authorized production credentials. */
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';

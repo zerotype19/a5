@@ -6,7 +6,7 @@ import {acceptanceHours} from '../network/policy.ts';
 
 import { getLocationById, type LocationId } from "../../../config/locations.ts";
 import { getServiceById, type ServiceId } from "../../../config/services.ts";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { sendResendEmail } from "../email/resend.ts";
 import {
   buildVendorOpportunityEmail,
@@ -35,7 +35,7 @@ export async function deliverVendorNotification(
   assignmentId: string,
   actorUserId: string,
 ): Promise<DeliveryResult> {
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const loaded = await db
     .from("lead_assignments")
     .select(
@@ -123,7 +123,7 @@ export async function deliverVendorNotification(
 }
 
 async function finish(
-  db: ReturnType<typeof getSupabaseAdmin>,
+  db: ReturnType<typeof getDatabase>,
   assignmentId: string,
   status: "SENT" | "FAILED",
   error: string | null,

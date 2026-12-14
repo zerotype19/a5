@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
+import { getCloudflareEnv } from "../cloudflare/context.ts";
 import { parseSubmissionKey } from "../intake/validate-submission.ts";
 import {
   extensionForMime,
   isAllowedPhotoMime,
   isExplicitlyBlockedFilename,
-  LEAD_UPLOADS_BUCKET,
   validatePhotoMetas,
   type AllowedPhotoMime,
   type PhotoFileMeta,
@@ -92,7 +92,8 @@ export async function preparePhotoUploads(input: {
 
   let admin;
   try {
-    admin = getSupabaseAdmin();
+    admin = getDatabase();
+    if (!getCloudflareEnv().LEAD_UPLOADS || getCloudflareEnv().A5_WRITE_FREEZE === "true") return { success: false, error: "configuration" };
   } catch {
     return { success: false, error: "configuration" };
   }
@@ -100,6 +101,7 @@ export async function preparePhotoUploads(input: {
   const { data: lead, error: leadErr } = await admin
     .from("leads")
     .select("id")
+    .is("archived_at", null)
     .eq("submission_key", submissionKey)
     .maybeSingle();
 
@@ -128,33 +130,21 @@ export async function preparePhotoUploads(input: {
       };
     }
     const path = `${leadId}/${randomUUID()}.${extensionForMime(mime)}`;
-    const { data, error } = await admin.storage
-      .from(LEAD_UPLOADS_BUCKET)
-      .createSignedUploadUrl(path);
-
-    if (error || !data?.token || !data?.signedUrl) {
-      console.error(
-        "[photos] signed upload url failed",
-        error?.message ?? "empty",
-      );
-      return { success: false, error: "persistence" };
-    }
-
     uploads.push({
-      path: data.path ?? path,
-      token: data.token,
-      signedUrl: data.signedUrl,
+      path,
+      token: "",
+      signedUrl: `/api/photo-uploads/object?path=${encodeURIComponent(path)}`,
       mimeType: mime,
       originalFilename: file.originalFilename.trim().slice(0, 255),
       fileSize: file.fileSize,
     });
   }
 
-  const grantToken = issuePhotoUploadGrant({
-    leadId,
-    submissionKey,
-    paths: uploads.map((u) => u.path),
-  });
+  let grantToken: string;
+  try {
+    grantToken = issuePhotoUploadGrant({ leadId, submissionKey, files: uploads.map(({ path, mimeType, fileSize, originalFilename }) => ({ path, mimeType, fileSize, originalFilename })) }, getCloudflareEnv());
+  } catch { return { success: false, error: "configuration" }; }
+  for (const upload of uploads) upload.token = grantToken;
 
   return { success: true, grantToken, uploads };
 }

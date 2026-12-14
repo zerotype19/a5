@@ -1,3 +1,4 @@
+import {getCloudflareEnv} from '../cloudflare/context.ts';
 /**
  * Resend HTTP API. No SDK. ADR-005 is the only approved email provider.
  * The API key stays in the Worker secret RESEND_API_KEY and is never logged.
@@ -13,7 +14,9 @@ export async function sendResendEmail(input: {
   html: string;
   idempotencyKey?: string;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const key = process.env.RESEND_API_KEY?.trim();
+  const env=getCloudflareEnv();
+  if(env.A5_STAGING==="true"||env.A5_WRITE_FREEZE==="true")return {ok:false,error:"email_paused"};
+  const key = (env.RESEND_API_KEY ?? process.env.RESEND_API_KEY)?.trim();
   if (!key) {
     return { ok: false, error: "email_not_configured" };
   }

@@ -16,3 +16,5 @@ Locked Day 0 decisions (project context §52):
 | [ADR-010](./ADR-010-content-architecture.md) | Content architecture |
 
 Approved ADRs may not be silently reversed. Conflicts require owner architectural decision.
+
+[ADR-011](./ADR-011-cloudflare-data-auth-storage.md) records the owner-approved December 14 Cloudflare migration and supersedes ADR-001/004 after verified cutover.

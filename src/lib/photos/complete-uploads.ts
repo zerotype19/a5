@@ -1,10 +1,12 @@
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
+import { getCloudflareEnv } from "../cloudflare/context.ts";
 import { parseSubmissionKey } from "../intake/validate-submission.ts";
 import {
   isAllowedPhotoMime,
   isExplicitlyBlockedFilename,
   LEAD_UPLOADS_BUCKET,
   MAX_PROJECT_PHOTOS,
+  MAX_PHOTO_BYTES,
 } from "./constants.ts";
 import { verifyPhotoUploadGrant } from "./upload-grant.ts";
 
@@ -57,7 +59,7 @@ export async function completePhotoUploads(input: {
     return { success: false, error: "validation", message: "Missing submission key." };
   }
 
-  const grant = verifyPhotoUploadGrant(input.grantToken, { submissionKey });
+  const grant = verifyPhotoUploadGrant(input.grantToken, { submissionKey }, getCloudflareEnv());
   if (!grant.ok) {
     return {
       success: false,
@@ -69,7 +71,7 @@ export async function completePhotoUploads(input: {
   if (!Array.isArray(input.uploads) || input.uploads.length === 0) {
     return { success: false, error: "validation", message: "No upload results." };
   }
-  if (input.uploads.length > MAX_PROJECT_PHOTOS) {
+  if (input.uploads.length > MAX_PROJECT_PHOTOS || new Set(input.uploads.map(item => item.path)).size !== input.uploads.length) {
     return { success: false, error: "validation", message: "Too many photos." };
   }
 
@@ -86,7 +88,8 @@ export async function completePhotoUploads(input: {
 
   let admin;
   try {
-    admin = getSupabaseAdmin();
+    admin = getDatabase();
+    if (!getCloudflareEnv().LEAD_UPLOADS || getCloudflareEnv().A5_WRITE_FREEZE === "true") return { success: false, error: "configuration" };
   } catch {
     return { success: false, error: "configuration" };
   }
@@ -96,6 +99,7 @@ export async function completePhotoUploads(input: {
     .select("id")
     .eq("submission_key", submissionKey)
     .eq("id", grant.payload.leadId)
+    .is("archived_at", null)
     .maybeSingle();
 
   if (leadErr) {
@@ -122,38 +126,31 @@ export async function completePhotoUploads(input: {
       failedCount += 1;
       continue;
     }
-    if (!Number.isFinite(item.fileSize) || item.fileSize <= 0) {
+    if (!Number.isInteger(item.fileSize) || item.fileSize <= 0 || item.fileSize > MAX_PHOTO_BYTES) {
       failedCount += 1;
       continue;
     }
 
-    // Confirm object exists in private bucket before inserting DB row.
+    // R2 HEAD is authoritative; never trust browser-reported size/type or uploaded=true.
     const objectPath = item.path;
-    const folder = objectPath.includes("/")
-      ? objectPath.slice(0, objectPath.lastIndexOf("/"))
-      : "";
-    const name = objectPath.includes("/")
-      ? objectPath.slice(objectPath.lastIndexOf("/") + 1)
-      : objectPath;
-
-    const { data: listed, error: listErr } = await admin.storage
-      .from(LEAD_UPLOADS_BUCKET)
-      .list(folder, { search: name, limit: 20 });
-
-    const found = listed?.some(
-      (obj) => obj.name === name && typeof obj.metadata?.size === "number"
-        ? true
-        : obj.name === name,
-    );
-
-    if (listErr || !found) {
-      console.error(
-        "[photos] storage object missing after client upload",
-        listErr?.message ?? "not_found",
-      );
+    const expected = grant.payload.files?.find(file => file.path === objectPath);
+    if (grant.payload.v === 2 && (!expected || expected.fileSize !== item.fileSize || expected.mimeType !== item.mimeType || expected.originalFilename !== item.originalFilename)) {
       failedCount += 1;
       continue;
     }
+    let object;
+    try { object = await getCloudflareEnv().LEAD_UPLOADS!.head(objectPath); }
+    catch { failedCount += 1; continue; }
+    if (!object || object.size !== item.fileSize || object.httpMetadata?.contentType !== item.mimeType) {
+      failedCount += 1;
+      continue;
+    }
+    const existing = await admin.from("project_photos").select("id,lead_id").eq("storage_bucket", LEAD_UPLOADS_BUCKET).eq("storage_path", objectPath).maybeSingle();
+    if (existing.error || (existing.data && existing.data.lead_id !== lead.id)) {
+      failedCount += 1;
+      continue;
+    }
+    if (existing.data) { photoIds.push(String(existing.data.id)); continue; }
 
     const { data: inserted, error: insertErr } = await admin
       .from("project_photos")
@@ -169,6 +166,9 @@ export async function completePhotoUploads(input: {
       .maybeSingle();
 
     if (insertErr || !inserted?.id) {
+      // A retried/concurrent completion may already have attached this exact object.
+      const retry = await admin.from("project_photos").select("id,lead_id").eq("storage_bucket", LEAD_UPLOADS_BUCKET).eq("storage_path", objectPath).maybeSingle();
+      if (!retry.error && retry.data?.lead_id === lead.id) { photoIds.push(String(retry.data.id)); continue; }
       // STORAGE WITHOUT DB — orphan object for later cleanup.
       console.error(
         "[photos] orphan: storage ok, db insert failed",

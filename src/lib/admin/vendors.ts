@@ -2,7 +2,7 @@ import {hasVendorEmail} from "./vendor-contact.ts";
 import {readAllRows} from "./read-all.ts";
 import { getLocationById, type LocationId } from "../../../config/locations.ts";
 import { getServiceById, type ServiceId } from "../../../config/services.ts";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import type {
   LeadAssignmentStatus,
   NotificationStatus,
@@ -72,7 +72,7 @@ async function coverageFor(vendorIds: string[]): Promise<{
   const services = new Map<string, string[]>();
   const locations = new Map<string, string[]>();
   if (vendorIds.length === 0) return { services, locations };
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const serviceRows = await readAllRows((from,to)=>admin.from("vendor_services").select("vendor_id, service_id").in("vendor_id",vendorIds).order("vendor_id").order("service_id").range(from,to),"admin_vendor_services");
   for (const row of serviceRows ?? []) {
     const id = row.vendor_id as string;
@@ -117,13 +117,13 @@ function mapVendor(
 }
 
 export async function loadVendors(): Promise<VendorCoverage[]> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const rows = await readAllRows((from,to)=>admin.from("vendors").select("*, vendor_services(service_id), vendor_locations(location_id)").is("archived_at",null).order("business_name").order("id").range(from,to),"admin_vendors") as (VendorRecord & {vendor_services:{service_id:string}[];vendor_locations:{location_id:string}[]})[];
   return rows.map(row => mapVendor(row,new Map([[row.id,row.vendor_services.map(s=>s.service_id)]]),new Map([[row.id,row.vendor_locations.map(l=>l.location_id)]])));
 }
 
 export async function loadVendor(id: string): Promise<VendorCoverage | null> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const { data, error } = await admin
     .from("vendors")
     .select(
@@ -147,7 +147,7 @@ export async function loadEligibleVendors(
 ): Promise<VendorCoverage[]> {
   const vendors = (await loadVendors()).filter(vendor => hasVendorEmail(vendor.email) && isVendorEligible(vendor,lead));
   if (!leadId) return vendors;
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const passed = await admin
     .from("lead_assignments")
     .select("vendor_id")
@@ -163,7 +163,7 @@ export async function loadEligibleVendors(
 }
 
 export async function loadLeadAssignments(leadId: string): Promise<AssignmentRow[]> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   const { data, error } = await admin
     .from("lead_assignments")
     .select(

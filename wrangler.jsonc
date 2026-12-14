@@ -17,7 +17,11 @@
       "id": "100460eb8ce84b12a136617372d9aba6"
     }
   ],
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
   "vars": {
     "ENABLE_LAUNCH_PIPELINE": "true",
     "ENABLE_OPERATIONS_ALERTS": "true",
@@ -26,6 +30,23 @@
     "ENABLE_NETWORK_FOLLOWUP": "false",
     "ENABLE_VENDOR_PROGRESS": "true",
     "A5_ACCEPTANCE_HOURS": "24",
-    "OPERATIONS_ALERT_EMAIL": "hello@a5homeservices.com"
-  }
+    "OPERATIONS_ALERT_EMAIL": "hello@a5homeservices.com",
+    "CF_ACCESS_TEAM_DOMAIN": "https://zerotype.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "a03703202012a56b35c25f092be056d7c7eacdda4c4c0bcb2016184350e934f9"
+  },
+  "account_id": "315111a87fcb293ac0efd819b6e59147",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "a5-home-services",
+      "database_id": "2701092e-189c-4a2e-a9ed-91fbf3174b6a",
+      "migrations_dir": "migrations/d1"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "LEAD_UPLOADS",
+      "bucket_name": "a5-lead-uploads"
+    }
+  ]
 }

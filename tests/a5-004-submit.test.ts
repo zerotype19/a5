@@ -294,10 +294,12 @@ describe("A5-004 RPC migration + security", () => {
 describe("A5-004 UI + secrets boundary", () => {
   const form = read("src/components/intake/ProjectIntakeForm.tsx");
   const review = read("src/components/intake/steps/StepReview.tsx");
-  const admin = read("src/lib/supabase/admin.ts");
+  const database = read("src/lib/db/client.ts");
+  const retired = read("src/lib/supabase/admin.ts");
   const route = read("src/app/api/submit-project-request/route.ts");
   const pkg = JSON.parse(read("package.json")) as {
     dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
   };
 
   it("activates Send Project Request without fake pre-commit success", () => {
@@ -331,12 +333,19 @@ describe("A5-004 UI + secrets boundary", () => {
       /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/,
     );
     assert.equal(pkg.dependencies["@marsidev/react-turnstile"], undefined);
-    assert.equal(pkg.dependencies["@supabase/supabase-js"] !== undefined, true);
+    assert.equal(pkg.dependencies["@supabase/supabase-js"], undefined);
+    assert.equal(pkg.dependencies["@supabase/ssr"], undefined);
     assert.equal(pkg.dependencies.pg, undefined);
   });
 
-  it("keeps service-role client server-only", () => {
-    assert.match(admin, /SUPABASE_SERVICE_ROLE_KEY/);
+  it("keeps native D1 bindings server-only and exposes only the explicit public boundary", () => {
+    assert.match(database, /getCloudflareEnv\(\)\.DB/);
+    assert.match(database, /getPublicDatabase/);
+    assert.match(database, /database_forbidden_table/);
+    assert.match(database, /status='PUBLISHED'/);
+    assert.doesNotMatch(database, /@supabase|SERVICE_ROLE_KEY/);
+    assert.match(retired, /throw new Error\("legacy_retired/);
+    assert.doesNotMatch(retired, /createClient|process\.env/);
     assert.match(route, /submitProjectRequest/);
     const intakeFiles = readdirSync(join(root, "src/components/intake"), {
       recursive: true,
@@ -344,15 +353,17 @@ describe("A5-004 UI + secrets boundary", () => {
     for (const file of intakeFiles) {
       if (!file.endsWith(".tsx") && !file.endsWith(".ts")) continue;
       const source = read(join("src/components/intake", file));
-      assert.doesNotMatch(source, /supabase\/admin/);
+      assert.doesNotMatch(source, /supabase\/|@supabase|lib\/db\/client|getDatabase/);
       assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
       assert.doesNotMatch(source, /createClient/);
     }
   });
 
-  it("documents approved supabase-js dependency", () => {
+  it("retains the Supabase SDK only for historical script types", () => {
+    assert.ok(pkg.devDependencies["@supabase/supabase-js"]);
     const deps = read("docs/DEPENDENCIES.md");
     assert.match(deps, /@supabase\/supabase-js/);
-    assert.match(deps, /server-only|service-role/i);
+    assert.match(deps, /historical script/i);
+    for (const file of ["server.ts", "browser.ts", "middleware.ts"]) assert.equal(existsSync(join(root, "src/lib/supabase", file)), false);
   });
 });

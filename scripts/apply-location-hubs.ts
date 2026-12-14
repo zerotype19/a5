@@ -1,3 +1,7 @@
+// Retained as historical evidence. Stop before any former-database read or write.
+import { getSupabaseAdmin as retiredSupabase } from "../src/lib/supabase/admin.ts";
+retiredSupabase();
+
 /**
  * Publish the six owner-approved location hubs.
  * Updates Madison in place. Inserts the other five LOCATION pages.

@@ -1,12 +1,11 @@
 /**
- * A5-009 opportunity read. Service role only, after the capability hash matches.
+ * A5-009 opportunity read through the server-only D1 binding after the capability hash matches.
  * Customer contact is loaded only when the assignment is already ACCEPTED.
  */
 
 import { getLocationById, type LocationId } from "../../../config/locations.ts";
 import { getServiceById, type ServiceId } from "../../../config/services.ts";
-import { LEAD_UPLOADS_BUCKET } from "../photos/constants.ts";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { formatPreferredContact } from "../admin/format.ts";
 import { timingDisplay } from "./email.ts";
 import { opportunityAccess, type OpportunityAccess } from "./policy.ts";
@@ -35,9 +34,9 @@ export type LoadedOpportunity =
   | { access: "open"; project: OpportunityProject }
   | { access: "accepted"; project: OpportunityProject; contact: OpportunityContact };
 
-export async function loadOpportunity(token: string, client?: ReturnType<typeof getSupabaseAdmin>): Promise<LoadedOpportunity> {
+export async function loadOpportunity(token: string, client?: ReturnType<typeof getDatabase>): Promise<LoadedOpportunity> {
   if (!isOpportunityToken(token)) return { access: "unavailable" };
-  const db = client ?? getSupabaseAdmin();
+  const db = client ?? getDatabase();
   const capability = await db
     .from("assignment_capabilities")
     .select("assignment_id, expires_at, revoked_at")
@@ -94,7 +93,7 @@ export async function loadOpportunity(token: string, client?: ReturnType<typeof 
     .maybeSingle();
   if (withCustomer.error || !withCustomer.data) return { access: "unavailable" };
   project.description = String(withCustomer.data.project_description ?? "").trim() || "No description was provided.";
-  project.photos = await signedPhotos(leadId, db);
+  project.photos = await authorizedPhotos(leadId, token, db);
   const raw = withCustomer.data?.customers as
     | {
         full_name: string | null;
@@ -122,20 +121,12 @@ export async function loadOpportunity(token: string, client?: ReturnType<typeof 
   };
 }
 
-async function signedPhotos(leadId: string, db: ReturnType<typeof getSupabaseAdmin>): Promise<{ id: string; url: string }[]> {
+async function authorizedPhotos(leadId: string, token: string, db: ReturnType<typeof getDatabase>): Promise<{ id: string; url: string }[]> {
   const photos = await db
     .from("project_photos")
     .select("id, storage_bucket, storage_path")
     .eq("lead_id", leadId)
     .order("created_at", { ascending: true });
   if (photos.error) return [];
-  const signed = [];
-  for (const photo of photos.data ?? []) {
-    const bucket = (photo.storage_bucket as string) || LEAD_UPLOADS_BUCKET;
-    const path = photo.storage_path as string;
-    const { data, error } = await db.storage.from(bucket).createSignedUrl(path, 60 * 10);
-    if (error || !data?.signedUrl) continue;
-    signed.push({ id: photo.id as string, url: data.signedUrl });
-  }
-  return signed;
+  return (photos.data ?? []).map((photo: { id: unknown }) => ({ id: String(photo.id), url: `/opportunity/${token}/photos/${photo.id}` }));
 }

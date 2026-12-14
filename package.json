@@ -8,15 +8,13 @@
     "start": "next start --port 43123",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/**/*.test.ts",
+    "test": "node scripts/run-tests.mjs",
     "dev:vinext": "vite dev --port 43125",
     "build:vinext": "vite build",
     "start:vinext": "wrangler dev --config dist/server/wrangler.json",
     "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.117.1",
     "@vinext/cloudflare": "1.0.0-beta.11",
     "next": "16.3.6",
     "react": "19.2.8",
@@ -26,6 +24,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.61.0",
+    "@supabase/supabase-js": "^2.117.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
