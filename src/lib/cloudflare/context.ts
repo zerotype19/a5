@@ -16,5 +16,17 @@ export type CloudflareEnvironment = {
   [key: string]: unknown;
 };
 const bindings = new AsyncLocalStorage<CloudflareEnvironment>();
-export function withCloudflareEnv<T>(env: CloudflareEnvironment, action: () => T): T { return bindings.run(env, action); }
+export type CloudflareRequestScope = Readonly<{ hostname: string; pathname: string }>;
+const requestScope = new AsyncLocalStorage<CloudflareRequestScope | null>();
+/** Non-HTTP work has bindings but must never inherit a prior request's authority. */
+export function withCloudflareEnv<T>(env: CloudflareEnvironment, action: () => T): T {
+  return bindings.run(env, () => requestScope.run(null, action));
+}
+/** Scope comes from the incoming Request URL, never caller-controlled forwarding headers. */
+export function withCloudflareRequest<T>(env: CloudflareEnvironment, request: Request, action: () => T): T {
+  const url = new URL(request.url);
+  const scope = Object.freeze({ hostname: url.hostname, pathname: url.pathname });
+  return bindings.run(env, () => requestScope.run(scope, action));
+}
 export function getCloudflareEnv(): CloudflareEnvironment { return bindings.getStore() ?? {}; }
+export function getCloudflareRequestScope(): CloudflareRequestScope | null { return requestScope.getStore() ?? null; }

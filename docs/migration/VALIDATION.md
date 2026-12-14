@@ -29,3 +29,9 @@ This is a pre-cutover record. Production data still uses Supabase. The owner app
 The prepared maintenance checkout is `/Users/kevinmcgovern/a5-worktrees/cloudflare-freeze-dec14`; it is not deployed. Private evidence and backups: `/Users/kevinmcgovern/.codex/a5-migration/2026-12-14/`. Raw snapshots, capability hashes, photos, customer records and secret values are excluded from Git.
 
 No new content, URLs, analytics definitions, matching model, spending or outreach is part of this release.
+
+## Cutover in progress
+
+The owner completed Cloudflare Access sign-in and the existing admin overview was observed. The source maintenance build is deployed with all mutation methods blocked and email dispatch disabled. A bucket-scoped write-reject trigger also freezes old signed photo uploads while keeping reads available; exact rollback is private. The first frozen source snapshot matches the initial import/current D1 across every normalized row and all 25 storage objects. A second snapshot after the drain deadline remains required.
+
+A final auth review added trusted Request-URL scope checks before JWT authorization, so admin actions cannot run on a public path or alternate production hostname. The new check preserves the existing admin routes and staging's protected-path requirement. All 395 tests, lint and Next build pass; independent auth-scope review passed. The final exact revision CI, Worker artifact and migrated admin verification follow before unfreezing writes.
