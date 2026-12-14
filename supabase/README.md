@@ -1,6 +1,6 @@
-# A5 Home Services — Supabase scaffolding
+# A5 Home Services — historical Supabase schema
 
-Canonical datastore: Supabase / Postgres (ADR-001).
+Retained migration evidence from the former PostgreSQL implementation. The December 14 migration source uses Cloudflare D1/R2/Access. These SQL files remain unchanged for parity tests and recovery; they are not the current deployment path. See [the D1 migration tools](../scripts/migration/README.md).
 
 ## Layout
 
@@ -28,7 +28,7 @@ supabase/
 
 Seed (separate from migration): `seeds/a5_g001_authority_fixtures.sql` — five DRAFT proof fixtures only.
 
-Apply migrations only to local/preview environments until the owner explicitly authorizes production apply.
+Do not apply these historical migrations to the source live project during migration or after retirement. Any recovery replay must follow the verified migration/recovery plan.
 
 ## Local notes
 

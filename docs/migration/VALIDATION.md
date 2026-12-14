@@ -8,10 +8,12 @@ This is a pre-cutover record. Production data still uses Supabase. The owner app
 - Initial snapshot restores 33,743 rows across the application tables plus historical identity mappings. Foreign keys, integrity, normalized full-row checksums and reverse export/reimport pass.
 - The new remote D1 database independently exports the same rows/checksums. No production application binding has switched.
 - All 25 private photo objects (2,486,633 bytes), including two unreferenced uploads, match original ETag/size and downloaded R2 SHA-256. R2 public development URL disabled, no custom domains or CORS configuration.
-- Encrypted database and photo archives decrypt and verify. Backup keys remain separately stored outside Git. PostgreSQL rollback SQL is prepared but has not been executed against a clone.
+- Encrypted database and photo archives decrypt and verify. Backup keys remain separately stored outside Git. The actual PostgreSQL replay passed in an isolated PostgreSQL 16.14 clone after all 19 source migrations: all 33,743 rows match normalized checksums, and both operational triggers are enabled. Auth and Storage use minimal local stubs; no live PostgreSQL connection was used.
 - Preview Worker `a5-cloudflare-preview` version `c1cc675d-26a9-4f4d-b7c5-54795daa7fb2` is write-frozen with no cron/email delivery and an isolated cache. All 350 sitemap URLs return 200 with content, one H1, equivalent canonical and noindex/no-store. Eight representative page texts/titles/headings match production.
 - Unauthorized private routes deny access. Five frozen POST checks return 503 before handling. Desktop services and mobile preselected intake layouts inspected.
-- Regression suite: 393 tests passed at this checkpoint; lint, TypeScript, Next and Vinext builds pass. Later review fixes require final rerun before release. Built client/server runtime artifacts contain no Supabase references.
+- Native remote Cloudflare D1 smoke passed concurrent intake/assignment, coverage rejection, acceptance/progress deduplication, notification/outbox no-replay and failed-batch rollback checks. The independent aggregate read matched, no emails were sent, and the temporary synthetic-only database was deleted.
+- Independent review of runtime commit `f5af6437737a790c1d4d8f6e68dfa5f7e9163022` found no unresolved code blockers; 73 focused checks passed again. [PR87](https://github.com/zerotype19/a5/pull/87) retains the migration for release review.
+- Regression suite: 393 tests passed at this checkpoint; lint, TypeScript, Next and Vinext builds pass. Final exact-revision CI and artifact rebuild remain required before release. Built client/server runtime artifacts contain no Supabase references.
 - D1 editorial release CLI performs an exact reviewed-manifest preflight, atomic revision/provenance guards and private readback receipts. Remote dry-run passed without publishing content. Historical Supabase commands fail closed.
 
 ## Remaining release gates

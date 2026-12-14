@@ -69,7 +69,7 @@ Encryption uses installed OpenSSL AES-256-CBC with PBKDF2-SHA256 (600,000 iterat
 
 ## Tests
 
-`python3 scripts/migration/test_snapshot.py` runs the schema/restore/guard tests. `npm test` includes them through `tests/d1/migration.test.ts`. The baseline and both trigger definitions also compile successfully with the installed Wrangler local D1 engine. PostgreSQL replay generation is tested structurally; executing it against a PostgreSQL clone remains a distinct recovery check.
+`python3 scripts/migration/test_snapshot.py` runs the schema/restore/guard tests. `npm test` includes them through `tests/d1/migration.test.ts`. The baseline and both trigger definitions also compile successfully with the installed Wrangler local D1 engine. The actual generated PostgreSQL replay also passed against all 19 source migrations in an isolated PostgreSQL 16.14 clone on December 14: all 33,743 application/identity rows matched normalized checksums and both operational triggers were enabled afterward. The clone used a private Unix socket with TCP disabled and was stopped and removed. Auth and Storage were minimal local schema stubs; no live database was contacted.
 
 ## Future editorial releases on D1
 
@@ -94,3 +94,12 @@ The actual D1 destination passed a native remote dry-run on December 14, with a 
 `photo_manifest.py --snapshot <snapshot> --files <download directory> --output <new manifest> --bucket a5-lead-uploads` checks every downloaded object against source ETag MD5, both byte-size fields, and the matching photo row when present. It computes SHA-256 and preserves unreferenced private uploads, flagging them without deleting them. The private manifest includes native Wrangler put/get argument arrays. It performs no external operations itself.
 
 After authorized upload, download each exact key and run `photo_manifest.py --verify-manifest <manifest> --files <verification download directory> --output <new verification receipt>`. All keys must exist with identical SHA-256 and size. Keep `r2.dev` disabled, no public custom domain and no bucket CORS rules; photo access is through the authorized Worker routes.
+
+
+To repeat the isolated PostgreSQL data recovery check (installed `pg_config`, `initdb`, `pg_ctl`, and `psql` required):
+
+```sh
+python3 scripts/migration/test_postgres_rollback.py --snapshot /private/path/reverse-export/snapshot.json --replay /private/path/reverse-export/rollback-postgres.sql --output /private/path/new-postgres-recovery-test
+```
+
+The content publisher also guards existing source-link edges, problem/service mappings, and published pages referenced by RICH_TEXT links inside its transaction. Concurrent removal/unpublishing tests verify that the entire release, including its durable receipt, rolls back.
