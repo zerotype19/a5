@@ -1,10 +1,10 @@
 import app from "vinext/server/fetch-handler";
 import {processOperationsAlerts} from "./src/lib/marketing/operations-alerts";
-import {withCloudflareEnv,type CloudflareEnvironment} from "./src/lib/cloudflare/context";
+import {withCloudflareEnv,withCloudflareRequest,type CloudflareEnvironment} from "./src/lib/cloudflare/context";
 const worker={
  ...app,
  fetch(request:Request,env:CloudflareEnvironment,ctx:Parameters<typeof app.fetch>[2]){
-  return withCloudflareEnv(env,async()=>{
+  return withCloudflareRequest(env,request,async()=>{
    const url=new URL(request.url);
    if(/^\/admin(?:\/|$)/.test(url.pathname)&&env.A5_STAGING!=='true'&&url.hostname!=='www.a5homeservices.com')return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
    if(env.A5_WRITE_FREEZE==='true'&&!['GET','HEAD','OPTIONS'].includes(request.method))return new Response('We are completing maintenance. Please try again shortly.',{status:503,headers:{'Retry-After':'300','Cache-Control':'no-store'}});
