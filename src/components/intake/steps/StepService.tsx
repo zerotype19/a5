@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SERVICES } from "@config/services";
 import type { ServiceId } from "@config/services";
 import styles from "../intake.module.css";
@@ -25,18 +25,39 @@ export function StepService({
   const selectedService = state.serviceSelectionStatus === "SELECTED"
     ? SERVICES.find((service) => service.id === state.serviceId)
     : undefined;
-  const [showChoices, setShowChoices] = useState(!selectedService);
-  const choicesVisible = !selectedService || showChoices;
+  const selectionLabel = selectedService?.name ??
+    (state.serviceSelectionStatus === "NOT_SURE" ? "Not sure" : undefined);
+  const [showChoices, setShowChoices] = useState(!selectionLabel);
+  const choicesVisible = !selectionLabel || showChoices;
+  const changeButtonRef = useRef<HTMLButtonElement>(null);
+  const focusAfterSelection = useRef(false);
+
+  useEffect(() => {
+    if (!choicesVisible && focusAfterSelection.current) {
+      focusAfterSelection.current = false;
+      // The selected choice is now hidden. Keep keyboard focus on its visible
+      // edit control; the next Tab reaches ZIP without opening a mobile keyboard.
+      changeButtonRef.current?.focus();
+    }
+  }, [choicesVisible]);
+
+  function selectService(serviceId: ServiceId | null) {
+    focusAfterSelection.current = true;
+    setShowChoices(false);
+    if (serviceId) onSelectService(serviceId);
+    else onSelectNotSure();
+  }
 
   return (
     <fieldset className={styles.panel} aria-describedby={errors.serviceSelectionStatus || errors.serviceId ? errorId : undefined}>
       <legend className={styles.stepTitle}>What can we help with?</legend>
-      {selectedService && (
+      {selectionLabel && (
         <div className={styles.selectedService}>
-          <strong>{selectedService.name}</strong>
+          <strong>{selectionLabel}</strong>
           <button
             type="button"
             className={styles.changeService}
+            ref={changeButtonRef}
             aria-expanded={choicesVisible}
             aria-controls={choicesId}
             onClick={() => setShowChoices((visible) => !visible)}
@@ -62,7 +83,7 @@ export function StepService({
           className={`${state.serviceSelectionStatus === "NOT_SURE" ? styles.choiceSelected : styles.choice} ${styles.unsureFull}`}
           aria-pressed={state.serviceSelectionStatus === "NOT_SURE"}
           data-cta="intake-service-not-sure"
-          onClick={onSelectNotSure}
+          onClick={() => selectService(null)}
         >
           <span>
             <span className={styles.choiceTitle}>Not sure</span>
@@ -82,7 +103,7 @@ export function StepService({
               className={selected ? styles.choiceSelected : styles.choice}
               aria-pressed={selected}
               data-cta={`intake-service-${service.id}`}
-              onClick={() => onSelectService(service.id)}
+              onClick={() => selectService(service.id)}
             >
               <span className={styles.choiceTitle}>{service.name}</span>
             </button>

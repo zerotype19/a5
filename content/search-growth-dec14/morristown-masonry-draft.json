@@ -1,0 +1,298 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "path": "/morristown/masonry",
+  "research_verified_at": "2026-12-14T18:41:00.532759Z",
+  "baseline": {
+    "id": "41925100-219a-447f-8ffb-3381330613e3",
+    "slug": "morristown-masonry",
+    "page_type": "SERVICE_LOCATION",
+    "title": "Masonry services in Morristown, NJ",
+    "meta_title": "Masonry services in Morristown, NJ",
+    "meta_description": "Plan masonry work in Morristown for walks, pavers, mortar and steps. Clarify access, repair limits and restoration before requesting a local provider.",
+    "h1": "Masonry services in Morristown, NJ",
+    "primary_service_id": "masonry",
+    "primary_location_id": "morristown",
+    "primary_problem_id": null,
+    "primary_question": "What helps a provider assess a Morristown walkway or paver repair?",
+    "direct_answer": "Show the entire route, the uneven or damaged area and adjoining surfaces. Describe where water collects and whether the surface has been repaired before. Ask the provider to distinguish resetting or replacing visible material from any base work included in the proposal.",
+    "sections": [
+      {
+        "heading": "Look beyond the single uneven piece",
+        "paragraphs": [
+          "A walkway repair needs a clear picture of the whole route. Include where it meets the entrance, driveway or adjoining patio, and show the low or uneven area. Describe what changed over time without assuming which material or method is needed.",
+          "For a Morristown property, identify the access route and any space limitations for materials or debris. Say whether the path is the main entrance so the provider can discuss how the work affects access."
+        ],
+        "type": "RICH_TEXT"
+      },
+      {
+        "heading": "Separate surface work from a larger rebuild",
+        "paragraphs": [
+          "Ask the provider to explain the limits of removal and whether the proposal includes base work. Discuss reusing existing pavers, matching replacement material and restoring adjoining planting or lawn. These choices affect the scope even when the visible repair looks small.",
+          "Morristown's construction office offers help determining permit requirements. Describe the planned work and ask about any other required review before approving an expanded scope; do not assume the word repair settles that question."
+        ],
+        "type": "RICH_TEXT"
+      },
+      {
+        "heading": "Agree on the handover",
+        "paragraphs": [
+          "Confirm disposal, cleanup and any adjoining finish work in the proposal. If railings or steps are involved, clarify whether their assessment and work are included. Ask how unexpected conditions will be documented before additional work is approved.",
+          "Send the photos and Morristown location to A5. The pro assesses the site and confirms the repair method, estimate and schedule."
+        ],
+        "type": "RICH_TEXT"
+      },
+      {
+        "heading": "Related repair topics and planning",
+        "type": "RELATED_CONTENT"
+      },
+      {
+        "heading": "Sources and local contacts",
+        "type": "SOURCE_LIST"
+      },
+      {
+        "description": "Tell us what you need, and we’ll help find a local pro for the job. Free to request. No obligation to hire.",
+        "primaryLabel": "Tell us what needs fixing",
+        "title": "Make the next step easier.",
+        "type": "CTA"
+      }
+    ],
+    "status": "PUBLISHED",
+    "indexable": 1,
+    "ai_assisted": 1,
+    "created_by": "a5-authority-expansion",
+    "reviewed_by": "owner-approved-authority-expansion",
+    "created_at": "2026-10-07T00:00:00.000000Z",
+    "updated_at": "2026-11-11T15:11:32.138375Z",
+    "reviewed_at": "2026-10-07T19:25:14.794000Z",
+    "published_at": "2026-10-07T19:25:14.794000Z",
+    "last_reviewed_at": "2026-10-07T19:25:14.794000Z",
+    "cost_methodology": null,
+    "cost_geography": null,
+    "public_project_approved": 0
+  },
+  "expected": [
+    {
+      "id": "41925100-219a-447f-8ffb-3381330613e3",
+      "updated_at": "2026-11-11T15:11:32.138375Z"
+    }
+  ],
+  "updates": [
+    {
+      "id": "41925100-219a-447f-8ffb-3381330613e3",
+      "fields": {
+        "title": "Masonry Repairs in Morristown: Brick Steps, Mortar & Pavers",
+        "meta_title": "Morristown Masonry Repairs: Brick Steps, Mortar & Pavers",
+        "meta_description": "Find local help for brick step repairs, crumbling mortar and uneven pavers in Morristown, NJ. Share your project with A5. Free to request.",
+        "h1": "Masonry repairs in Morristown, NJ",
+        "primary_question": "Need help with brick steps, mortar or pavers in Morristown?",
+        "direct_answer": "Tell us about the damaged steps, brickwork or pavers at your Morristown home. Add a few photos if you have them, and we’ll help find a local masonry pro. Free to request. No obligation to hire.",
+        "sections": [
+          {
+            "type": "RICH_TEXT",
+            "heading": "What needs fixing?",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "Brick steps and landings",
+                "body": "Missing mortar, broken bricks and a loose tread may call for different work. Ask the mason what can be repaired, what needs replacing and whether the support beneath the steps needs attention. If a step is loose, keep people off it while you arrange an assessment.",
+                "links": [
+                  {
+                    "label": "Brick step repair or rebuilding",
+                    "href": "/services/masonry/brick-step-repair"
+                  }
+                ]
+              },
+              {
+                "title": "Crumbling mortar and open joints",
+                "body": "Repointing removes damaged mortar from the joints and replaces it. Ask which areas need work and what mortar suits the existing brick. Water or movement may also need attention; filling the joints alone will not fix those causes.",
+                "links": [
+                  {
+                    "label": "Help with loose or crumbling mortar",
+                    "href": "/services/masonry/loose-mortar"
+                  }
+                ]
+              },
+              {
+                "title": "Uneven walks, patios and pavers",
+                "body": "Settled pavers can sometimes be lifted and relaid after the problem underneath is addressed. Ask whether the quote includes base repairs, drainage, edge support and replacement pieces. Show where the surface meets the steps, driveway or lawn.",
+                "links": [
+                  {
+                    "label": "Sunken or rocking pavers",
+                    "href": "/services/masonry/sunken-pavers"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Send a few details to get started",
+            "paragraphs": [
+              "You do not need to choose a repair method before asking for help. Describe the damaged area, your Morristown location and what you want to put right."
+            ],
+            "items": [
+              {
+                "title": "Show the whole job",
+                "body": "Take a photo of the full set of steps, wall or walkway, then a closer view of the damage from a safe place. Include nearby railings, downspouts and adjoining surfaces."
+              },
+              {
+                "title": "Say what has changed",
+                "body": "Mention when the problem appeared, whether it gets worse after rain and any previous repairs. Do not pull at loose bricks or step on an unstable surface to test it."
+              },
+              {
+                "title": "Mention access",
+                "body": "Say if this is your main entrance, whether there is another way in and where materials and debris could be moved. Include any gate, shared access or parking limitation the mason should know about."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What to compare in a masonry quote",
+            "paragraphs": [
+              "A quote for repointing a few joints is different from one that includes replacing bricks or rebuilding steps. Ask for the work to be described clearly before comparing totals."
+            ],
+            "items": [
+              {
+                "title": "The repair area and materials",
+                "body": "Identify the steps, joints or paved area included. Ask what can be reused, what will be replaced and how the brick, mortar or paver finish will match."
+              },
+              {
+                "title": "The work underneath",
+                "body": "If the mason recommends base, support or drainage work, ask why it is needed and whether it is included in the price."
+              },
+              {
+                "title": "Cleanup and access to your home",
+                "body": "Confirm debris removal, protection of nearby surfaces and any lawn or planting repairs. Agree how you will enter the house while the work is underway."
+              },
+              {
+                "title": "Changes found during the job",
+                "body": "Ask how additional work will be explained and priced before you approve it. Confirm the proposed start date and expected time on site."
+              }
+            ],
+            "links": [
+              {
+                "label": "Masonry cost and estimate guide",
+                "href": "/cost-guides/masonry-cost"
+              },
+              {
+                "label": "Compare masonry repair proposals",
+                "href": "/guides/compare-masonry-repair-proposals"
+              }
+            ]
+          },
+          {
+            "type": "QUESTION_ANSWER",
+            "items": [
+              {
+                "question": "Can old bricks and pavers be reused?",
+                "answer": "Ask the mason which pieces are sound enough to keep and where replacements are needed. For older brickwork, discuss the mortar as well as the brick color; compatibility matters to the repair."
+              },
+              {
+                "question": "Will my Morristown masonry project need a permit?",
+                "answer": "For a property in the Town of Morristown, ask Building & Construction about the project address and planned work before work starts. The office can help determine permit requirements. Confirm who will handle any required approvals with your mason."
+              },
+              {
+                "question": "Is it free to request a masonry pro?",
+                "answer": "Yes. It is free to request help through A5, with no obligation to hire. Discuss the estimate and timing with the pro, then decide whether to go ahead."
+              }
+            ]
+          },
+          {
+            "type": "RELATED_CONTENT",
+            "heading": "More help planning the repair"
+          },
+          {
+            "type": "SOURCE_LIST",
+            "heading": "Repair references and Morristown permit help"
+          },
+          {
+            "type": "CTA",
+            "title": "Find a masonry pro in Morristown",
+            "description": "Tell us what needs fixing. Free to request. No obligation to hire.",
+            "primaryLabel": "Find a home pro"
+          }
+        ],
+        "reviewed_at": "2026-12-14T18:41:00.532759Z",
+        "last_reviewed_at": "2026-12-14T18:41:00.532759Z"
+      }
+    }
+  ],
+  "sources": [],
+  "existing_sources": [
+    {
+      "id": "a5ed55ee-550c-4a89-8f2f-00ba1011837e",
+      "title": "Morristown building and construction",
+      "url": "https://www.townofmorristown.org/building",
+      "publisher": "Town of Morristown",
+      "source_type": "GOVERNMENT",
+      "retrieved_at": "2026-10-07T00:00:00.000000Z",
+      "reviewed_at": "2026-10-07T19:25:14.794000Z",
+      "created_at": "2026-10-07T19:25:15.095842Z"
+    },
+    {
+      "id": "abd81859-c310-58f8-a02f-cbef15a5b1c5",
+      "title": "Repointing Mortar Joints in Historic Masonry Buildings",
+      "url": "https://www.nps.gov/orgs/1739/upload/preservation-brief-02-repointing.pdf",
+      "publisher": "National Park Service",
+      "source_type": "GOVERNMENT",
+      "retrieved_at": "2026-12-09T21:00:00.000000Z",
+      "reviewed_at": "2026-12-09T21:00:00.000000Z",
+      "created_at": "2026-12-09T21:19:56.610996Z"
+    },
+    {
+      "id": "b7fc8e4b-24c5-4a6e-8578-11436be49575",
+      "title": "Maintain your hardscape project",
+      "url": "https://www.cmha.org/news-and-insights/tips-to-maintain-the-investment-and-beauty-of-your-hardscape-project/",
+      "publisher": "Concrete Masonry & Hardscapes Association",
+      "source_type": "INDUSTRY",
+      "retrieved_at": "2026-10-07T21:54:59.385000Z",
+      "reviewed_at": "2026-10-07T21:54:59.385000Z",
+      "created_at": "2026-10-07T21:54:58.901376Z"
+    },
+    {
+      "id": "fabbe715-bc9e-4283-8b50-9c463273106f",
+      "title": "Repointing Brick Masonry",
+      "url": "https://www.gobrick.com/media/file/repointing-brick-masonry.pdf",
+      "publisher": "Brick Industry Association",
+      "source_type": "INDUSTRY",
+      "retrieved_at": "2026-10-07T21:54:59.385000Z",
+      "reviewed_at": "2026-10-07T21:54:59.385000Z",
+      "created_at": "2026-10-07T21:54:58.901376Z"
+    }
+  ],
+  "sourceLinks": [
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "abd81859-c310-58f8-a02f-cbef15a5b1c5",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "fabbe715-bc9e-4283-8b50-9c463273106f",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "b7fc8e4b-24c5-4a6e-8578-11436be49575",
+      "relationship_type": "SUPPORTS"
+    }
+  ],
+  "relationships": [
+    {
+      "from_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "to_page_id": "33956fe0-e410-531d-87c4-94566c3b65e6",
+      "relationship_type": "COST_GUIDE"
+    },
+    {
+      "from_page_id": "10000000-0000-4000-8000-000000000004",
+      "to_page_id": "33956fe0-e410-531d-87c4-94566c3b65e6",
+      "relationship_type": "COST_GUIDE"
+    }
+  ],
+  "notes": [
+    "No new page, location, service, price, provider claim or workflow.",
+    "Existing source records and their original reviewed/retrieved timestamps remain unchanged; this page was researched again on the recorded date.",
+    "Existing reciprocal brick-step and loose-mortar relationships retained; add only the missing cost-guide edges.",
+    "No reverse location promotion added to broad cost guides.",
+    "Full updated page is baseline plus updates[0].fields. Root assembles exact reviewed publication manifest."
+  ]
+}

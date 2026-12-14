@@ -1,0 +1,319 @@
+{
+  "status": "READY_FOR_REVIEW",
+  "path": "/cost-guides/appliance-repair-cost",
+  "research_verified_at": "2026-12-14T18:43:15.635739Z",
+  "baseline": {
+    "id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+    "slug": "appliance-repair-cost",
+    "page_type": "COST_GUIDE",
+    "title": "Appliance Repair costs and estimate guide",
+    "meta_title": "Appliance Repair Costs: Plan & Compare Estimates",
+    "meta_description": "Plan appliance repair work with sourced cost references, what changes the price, and practical questions to compare estimates for your home.",
+    "h1": "Appliance Repair costs: plan your project",
+    "primary_service_id": "appliance-repair",
+    "primary_location_id": null,
+    "primary_problem_id": null,
+    "primary_question": "What should I budget for appliance repair?",
+    "direct_answer": "HomeGuide’s July 2025 guide lists $100–$400 per appliance repair nationally. Use that as background for planning, then ask for a current quote covering diagnosis, parts, labor and any return visit. These are planning references, not New Jersey averages or A5 quotes.",
+    "sections": "[{\"heading\":\"Planning ranges and what they cover\",\"rows\":[{\"amount\":\"$100–$400\",\"basis\":\"Appliance repair, varying by model and fault. Confirm parts, diagnostics and return-visit inclusions.\",\"geography\":\"National reference\",\"label\":\"Appliance Repair\",\"source_id\":\"ebdc23b8-130a-51dd-94fa-52bac96c0d5b\",\"unit\":\"per repair\"},{\"amount\":\"$100–$300\",\"basis\":\"Per repair, parts and labor, in Fixr’s national guide. Model, failed component and service fees can change the total.\",\"geography\":\"National reference\",\"label\":\"Household appliance repair\",\"source_id\":\"93ae9fb9-e5be-5dae-afbf-183f51283bf7\",\"unit\":\"per repair\"}],\"type\":\"COST_ESTIMATES\"},{\"heading\":\"How to use these figures\",\"paragraphs\":[\"Both reference guides include 2025 editorial dates and are planning context, not current local quotes. Diagnostic-only visits, major components and replacement appliances should not be compared as the same service.\"],\"type\":\"RICH_TEXT\"},{\"factors\":[\"Appliance brand, model and the failed part.\",\"Access to built-in or stacked equipment.\",\"Diagnosis, parts ordering and any return visit.\"],\"heading\":\"What changes your estimate\",\"type\":\"COST_FACTORS\"},{\"heading\":\"Compare the work, not just the total\",\"items\":[{\"body\":\"Confirm the company services your appliance before booking. Give the exact model rather than only the brand.\",\"title\":\"Brand and model coverage\"},{\"body\":\"Ask what is due if you decline the repair and whether that charge is credited if you proceed. Confirm parts, labor and return visits.\",\"title\":\"Diagnosis and repair total\"},{\"body\":\"Compare the written repair proposal with replacement, delivery, installation and removal costs. Check existing warranty terms before authorizing work.\",\"title\":\"Repair decision\"}],\"paragraphs\":[],\"type\":\"RICH_TEXT\"},{\"heading\":\"Get a more useful estimate\",\"paragraphs\":[\"Provide model and serial details if safely accessible, approximate age, symptoms and error messages. Explain whether the fault is constant or intermittent without disassembling the appliance.\"],\"type\":\"RICH_TEXT\"},{\"items\":[{\"answer\":\"Ask for the diagnosis and full repair estimate, then compare with a suitable replacement including delivery and installation. Consider the appliance’s condition, warranty and parts availability; avoid a universal age or percentage rule.\",\"question\":\"Should I repair or replace an appliance?\"},{\"answer\":\"Ask before approving the repair. Confirm whether the estimate includes the return visit, installation and testing, and what happens if the first proposed part does not resolve the problem.\",\"question\":\"Will I pay another service fee when the part arrives?\"}],\"type\":\"QUESTION_ANSWER\"},{\"heading\":\"Keep planning\",\"links\":[{\"href\":\"/cost-guides/home-service-estimates-faq\",\"label\":\"Home service estimates: your questions answered\"},{\"href\":\"/services/appliance-repair\",\"label\":\"Explore appliance repair projects\"}],\"paragraphs\":[],\"type\":\"RICH_TEXT\"},{\"heading\":\"Plan a specific job\",\"items\":[],\"links\":[{\"href\":\"/cost-guides/appliance-diagnostic-fee-repair-or-replace\",\"label\":\"Appliance diagnosis: what to pay before deciding to repair\"}],\"paragraphs\":[\"First establish the diagnostic charge and what happens if you decline the repair. Then compare the written repair total with the full delivered and installed replacement cost, after checking any existing warranty.\"],\"type\":\"RICH_TEXT\"},{\"heading\":\"Sources and review\",\"type\":\"SOURCE_LIST\"},{\"description\":\"Tell us what you need, and we’ll help find a local pro for the job.\",\"title\":\"Have a project in mind?\",\"type\":\"CTA\"}]",
+    "status": "PUBLISHED",
+    "indexable": 1,
+    "ai_assisted": 1,
+    "created_by": "a5-cost-library-2026-10",
+    "reviewed_by": "owner-authorized-editorial-review",
+    "created_at": "2026-10-11T16:00:00.000000Z",
+    "updated_at": "2026-11-09T15:08:21.248696Z",
+    "reviewed_at": "2026-10-11T16:00:00.000000Z",
+    "published_at": "2026-10-11T14:07:40.421000Z",
+    "last_reviewed_at": "2026-10-11T16:00:00.000000Z",
+    "cost_methodology": "Reviewed by A5 on October 11, 2026 using published national pricing references. Each figure retains its original source, pricing unit and scope. Source publication dates may be older. These figures have not been averaged, adjusted for New Jersey or validated against A5 job invoices. Confirm the full scope and price directly with the professional before authorizing work.",
+    "cost_geography": "National references; individual exceptions are labeled beside the figure.",
+    "public_project_approved": 0
+  },
+  "expected": [
+    {
+      "id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "updated_at": "2026-11-09T15:08:21.248696Z"
+    }
+  ],
+  "updates": [
+    {
+      "id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "fields": {
+        "title": "Appliance repair costs by type",
+        "meta_title": "Appliance Repair Costs: Refrigerator, Washer, Dryer & More",
+        "meta_description": "Compare published repair costs for refrigerators, dishwashers, washers, dryers and ovens. See what a quote should include and when to consider replacement.",
+        "h1": "Appliance repair costs: what to budget",
+        "primary_question": "What should I budget for an appliance repair?",
+        "direct_answer": "HomeGuide lists $100–$400 for an appliance repair nationally, with different ranges for each appliance. The failed part and access can change the bill. Use the figures below to plan, then ask for a total covering diagnosis, parts, labor and any return visit.",
+        "sections": [
+          {
+            "type": "COST_ESTIMATES",
+            "heading": "Repair costs by appliance",
+            "rows": [
+              {
+                "label": "Refrigerator",
+                "amount": "$125–$500",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Ask whether the diagnosed component has separate warranty coverage.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Dishwasher",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Confirm access, testing and any removal or reinstallation in the quote.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Washing machine",
+                "amount": "$100–$400",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Mention stacked units and tight laundry closets before booking.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Dryer",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Ask whether the quote covers the dryer, exhaust vent or both.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Oven",
+                "amount": "$150–$350",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Give the model and say whether it is built in or part of a range.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Stove",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. State the model and fuel type so the provider can confirm coverage.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What these ranges tell you",
+            "paragraphs": [
+              "The appliance ranges above come from HomeGuide’s July 14, 2025 guide and include parts and labor. A diagnosis-only visit is a different charge, and a general range is not a ceiling for a major repair.",
+              "For comparison, Fixr’s January 30, 2025 guide lists $100–$300 for appliance repairs overall. Its broad range is not a separate quote for each appliance. We checked both sources on December 14, 2026; neither is a New Jersey price survey."
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What should the repair quote include?",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "The visit and diagnosis",
+                "body": "Ask what you owe for the visit if you decline the repair, and whether that payment is credited if you go ahead. A low diagnostic charge does not tell you the final repair price.",
+                "links": [
+                  {
+                    "href": "/cost-guides/appliance-diagnostic-fee-repair-or-replace",
+                    "label": "Questions to ask about diagnostic fees"
+                  }
+                ]
+              },
+              {
+                "title": "Parts, labor and the return visit",
+                "body": "Get the identified fault, proposed part and complete repair total in writing. Confirm parts availability, a second visit if needed, testing and the repair warranty before approving the work."
+              },
+              {
+                "title": "Getting to the appliance",
+                "body": "Mention a stacked washer and dryer, built-in panels, stairs or tight cabinetry. Ask who will move the appliance and whether removal and reinstallation are included. Do not move a heavy unit just to prepare a request."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Questions for your appliance",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "Refrigerator: check the component warranty",
+                "body": "Ask which component failed and whether parts, labor or both are covered. Whirlpool notes that some models have longer coverage for sealed refrigeration components than for the appliance overall. Check your own model’s terms before authorizing a paid repair."
+              },
+              {
+                "title": "Dishwasher: compare a complete replacement price",
+                "body": "If you are considering replacement, include installation, the connection kit and removal of the old machine. Ask the installer whether the existing water, drain, electrical connection and cabinet opening are suitable. Any separate work belongs in the comparison."
+              },
+              {
+                "title": "Washer: account for a stacked pair",
+                "body": "For stacked laundry, check replacement compatibility with the other appliance and its stacking kit. Ask whether separating and reinstalling the pair is included. For repair, tell the provider whether the problem happens during filling, washing, draining or spinning."
+              },
+              {
+                "title": "Dryer: distinguish the appliance from the vent",
+                "body": "Describe whether clothes stay cold, remain damp or take unusually long to dry. Whirlpool notes that restricted airflow can cause long drying times, even with a new dryer. Ask whether the diagnosis and quote cover appliance repair, vent work or both."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Repair or replace: compare the whole job",
+            "paragraphs": [
+              "Start with the diagnosed fault and a written repair price. Then price a replacement that fits your home, including delivery, installation, connection parts and removal. GE Appliances’ installation requirements show why existing hookups, cabinet openings and stacking kits can affect that second option.",
+              "Consider warranty coverage, previous repairs, parts availability and how long you can be without the appliance. If replacement also requires plumbing, electrical or cabinet work, include that in the decision. A fixed age or percentage rule cannot account for all of these details."
+            ],
+            "links": [
+              {
+                "href": "/guides/compare-home-service-estimates",
+                "label": "Compare the complete estimates"
+              }
+            ]
+          },
+          {
+            "type": "QUESTION_ANSWER",
+            "items": [
+              {
+                "question": "Does the repair price include the diagnostic fee?",
+                "answer": "Confirm that before booking. Ask whether the visit charge is credited toward an approved repair or added to the repair total. Get the amount you owe if you decide not to proceed."
+              },
+              {
+                "question": "What if the appliance is still under warranty?",
+                "answer": "Check the model’s warranty and contact the manufacturer or plan provider before authorizing paid work. Ask which parts and labor are covered and how to arrange service under that coverage."
+              },
+              {
+                "question": "Will every repair company service my appliance?",
+                "answer": "Confirm the appliance type, brand, model and fuel type before paying for a visit. Also mention built-in or stacked equipment so the company can confirm the job is within its scope."
+              },
+              {
+                "question": "What should I send with a repair request?",
+                "answer": "Include the appliance type, brand, model if safely accessible, approximate age and what is going wrong. A photo of an error code can help. Do not take the appliance apart or assume the code identifies the part that needs replacing."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Plan the next step",
+            "paragraphs": [],
+            "links": [
+              {
+                "href": "/guides/prepare-for-an-appliance-repair-visit",
+                "label": "Prepare for an appliance repair visit"
+              },
+              {
+                "href": "/services/appliance-repair",
+                "label": "Find local appliance repair help"
+              },
+              {
+                "href": "/cost-guides/home-service-estimates-faq",
+                "label": "More questions about service estimates"
+              }
+            ]
+          },
+          {
+            "type": "SOURCE_LIST",
+            "heading": "Sources and review"
+          },
+          {
+            "type": "CTA",
+            "title": "Need help with an appliance?",
+            "description": "Tell us the brand and what is going wrong. Free to request. No obligation to hire.",
+            "primaryLabel": "Find an appliance repair pro"
+          }
+        ],
+        "cost_methodology": "A5 rechecked the original HomeGuide and Fixr pricing references on December 14, 2026. HomeGuide’s article retains its July 14, 2025 editorial date; Fixr retains January 30, 2025. Appliance-specific figures are HomeGuide’s published parts-and-labor ranges. Fixr’s overall range is kept separately for context. Figures are not averaged, adjusted for New Jersey or validated against A5 invoices. Manufacturer sources support warranty, access, installation and ventilation questions, not price estimates.",
+        "cost_geography": "Published national planning references; ask the professional for the price of your actual job.",
+        "last_reviewed_at": "2026-12-14T18:43:15.635739Z",
+        "reviewed_at": "2026-12-14T18:43:15.635739Z"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "a20904f8-068b-5b27-92d1-a7e571dd1a96",
+      "title": "GE Appliances: delivery, installation and removal",
+      "url": "https://www.geappliances.com/appliance-delivery-installation",
+      "publisher": "GE Appliances",
+      "source_type": "MANUFACTURER",
+      "retrieved_at": "2026-12-14T18:43:15.635739Z",
+      "reviewed_at": "2026-12-14T18:43:15.635739Z",
+      "created_at": "2026-12-14T18:43:15.635739Z"
+    },
+    {
+      "id": "10ee6a04-bc90-5a71-8201-249c7693b78e",
+      "title": "Whirlpool: dryer not drying or taking too long",
+      "url": "https://producthelp.whirlpool.com/Laundry/Dryers/Product_Info/Dryer_Product_Assistance/Dryer_is_not_Drying_or_Experiencing_Long_Dry_Times",
+      "publisher": "Whirlpool",
+      "source_type": "MANUFACTURER",
+      "retrieved_at": "2026-12-14T18:43:15.635739Z",
+      "reviewed_at": "2026-12-14T18:43:15.635739Z",
+      "created_at": "2026-12-14T18:43:15.635739Z"
+    }
+  ],
+  "existing_sources": [
+    {
+      "id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b",
+      "title": "HomeGuide: appliance repair pricing reference (editorial date 2025-07-14)",
+      "url": "https://homeguide.com/costs/appliance-repair-costs",
+      "publisher": "HomeGuide",
+      "source_type": "INDUSTRY",
+      "retrieved_at": "2026-10-11T16:00:00.000000Z",
+      "reviewed_at": "2026-10-11T16:00:00.000000Z",
+      "created_at": "2026-10-11T14:07:39.716406Z"
+    },
+    {
+      "id": "93ae9fb9-e5be-5dae-afbf-183f51283bf7",
+      "title": "Fixr: appliance repair pricing reference (editorial date 2025-01-30)",
+      "url": "https://www.fixr.com/costs/kitchen-appliance-repair",
+      "publisher": "Fixr",
+      "source_type": "INDUSTRY",
+      "retrieved_at": "2026-10-11T16:00:00.000000Z",
+      "reviewed_at": "2026-10-11T16:00:00.000000Z",
+      "created_at": "2026-10-11T14:07:39.716406Z"
+    },
+    {
+      "id": "8191b80f-ba7f-5141-94b7-3ea6b07af61f",
+      "title": "Whirlpool: appliance warranty coverage",
+      "url": "https://www.whirlpool.com/blog/kitchen/warranties.html",
+      "publisher": "Whirlpool",
+      "source_type": "MANUFACTURER",
+      "retrieved_at": "2026-11-06T15:00:00.000000Z",
+      "reviewed_at": "2026-11-06T15:00:00.000000Z",
+      "created_at": "2026-11-06T15:04:07.256696Z"
+    }
+  ],
+  "sourceLinks": [
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "8191b80f-ba7f-5141-94b7-3ea6b07af61f",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "a20904f8-068b-5b27-92d1-a7e571dd1a96",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "10ee6a04-bc90-5a71-8201-249c7693b78e",
+      "relationship_type": "SUPPORTS"
+    }
+  ],
+  "relationships": [
+    {
+      "from_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "to_page_id": "091f1125-3960-56cc-ab94-5cd77ae2d45c",
+      "relationship_type": "SUPPORTING_GUIDE"
+    }
+  ],
+  "notes": [
+    "Full proposed page is the exact baseline plus updates[0].fields; the root assembles the publication manifest. No content was published by this draft task.",
+    "Existing HomeGuide and Fixr source IDs and COST_INPUT links are retained. Original source records, editorial dates and historical created/retrieved/reviewed timestamps remain unchanged; the fresh checks are recorded here and in the page review fields.",
+    "HomeGuide original article reverified through web retrieval; Fixr article reverified directly over HTTPS after the web tool failed, including its dateModified and displayed national range. Neither article publishes a newer editorial date.",
+    "The six appliance-type ranges come only from HomeGuide; no interpolation, average, New Jersey multiplier or A5 quote is introduced.",
+    "Existing diagnostic-fee page and December9 content/UX cohort are unchanged. Link to their useful detail rather than duplicate a diagnostic-fee article.",
+    "New sources have complete records and support consumer questions only. Brand-specific installation/warranty examples are not generalized as all-vendor promises.",
+    "Publication remains pending exact editorial review, manifest validation and live checks owned by the root task."
+  ]
+}

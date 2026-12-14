@@ -1,4 +1,5 @@
-import {SERVICES} from "../../../config/services.ts";
+import {SERVICES, type Service} from "../../../config/services.ts";
+import {buildContentPathFromRecord} from "./urls.ts";
 import type {ContentPageRecord} from "./types.ts";
 
 /** Keep category references first; never let another guide hide behind find(). */
@@ -8,4 +9,12 @@ export function buildCostLibraryGroups(pages: ContentPageRecord[]) {
     const primary = `${service.slug}-cost`;
     return Number(b.slug === primary) - Number(a.slug === primary) || a.h1.localeCompare(b.h1);
   })})).filter(group => group.pages.length > 0);
+}
+
+/** Link to the published category reference, never guess a supporting guide. */
+export function serviceCostGuideHref(service: Service, pages: ContentPageRecord[]): string {
+  const fallback = `/cost-guides#${service.id}`;
+  const group = buildCostLibraryGroups(pages).find(group => group.service.id === service.id);
+  const guide = group?.pages.find(page => page.slug === `${service.slug}-cost`);
+  return guide ? buildContentPathFromRecord(guide) ?? fallback : fallback;
 }
