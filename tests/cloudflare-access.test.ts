@@ -31,6 +31,31 @@ describe("Cloudflare Access identity boundary", () => {
     assert.equal(await validateAccessJwt(await signed(), { issuer, audience }, { ...options, loadKeys: async () => { throw new Error("offline"); } }), null);
     assert.equal(await validateAccessJwt(await signed(), { issuer, audience }, { ...options, loadKeys: async () => ({ keys: [jwk, jwk] }) }), null);
   });
+  it("reports only fixed failure categories without changing verification decisions", async () => {
+    const failures: string[] = [];
+    const check = async (token: string, expected: string, overrides = {}) => {
+      failures.length = 0;
+      assert.equal(await validateAccessJwt(token, { issuer, audience }, { ...options, ...overrides, onFailure: category => failures.push(category) }), null);
+      assert.deepEqual(failures, [expected]);
+    };
+    await check("not-a-token", "format");
+    await check(await signed(base, { alg: "none", kid: "test-key" }), "header");
+    await check(await signed({ ...base, iss: "https://other.cloudflareaccess.com" }), "iss");
+    await check(await signed({ ...base, aud: ["other-app"] }), "aud");
+    await check(await signed({ ...base, exp: options.now }), "exp");
+    await check(await signed({ ...base, nbf: options.now + 1 }), "nbf");
+    await check(await signed({ ...base, iat: options.now + 61 }), "iat");
+    await check(await signed({ ...base, email: undefined }), "identity");
+    await check(await signed(), "keyfetch", { loadKeys: async () => { throw new Error("private detail must never escape"); } });
+    await check(await signed(), "keycount", { loadKeys: async () => ({ keys: [jwk, jwk] }) });
+    await check(await signed(), "import", { loadKeys: async () => ({ keys: [{ ...jwk, n: undefined }] }) });
+    const original = await signed();
+    const signature = original.split(".")[2]!;
+    await check(original.slice(0, original.lastIndexOf(".") + 1) + (signature[0] === "A" ? "B" : "A") + signature.slice(1), "verify");
+    failures.length = 0;
+    assert.ok(await validateAccessJwt(original, { issuer, audience }, { ...options, onFailure: category => failures.push(category) }));
+    assert.deepEqual(failures, []);
+  });
   it("uses only configured Cloudflare issuer endpoints", () => {
     assert.equal(configuredAccessIssuer("a5-test.cloudflareaccess.com"), issuer);
     for (const value of ["http://a5-test.cloudflareaccess.com", "https://a5-test.cloudflareaccess.com.attacker.com", "https://user:pass@a5-test.cloudflareaccess.com", "https://a5-test.cloudflareaccess.com/other"]) assert.equal(configuredAccessIssuer(value), null);
