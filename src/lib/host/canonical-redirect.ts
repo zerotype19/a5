@@ -12,6 +12,7 @@ export type CanonicalRedirectInput = {
 
 /**
  * Apex and plain HTTP requests belong on the canonical HTTPS www origin.
+ * Repair the one malformed plumbing URL reported by Search Console (Dec 2026).
  * Other hosts, including workers.dev, are left unchanged.
  */
 export function canonicalRedirectTarget(
@@ -20,13 +21,16 @@ export function canonicalRedirectTarget(
   const hostname =
     input.host?.split(",")[0]?.trim().split(":")[0]?.toLowerCase() ?? "";
   const protocol = input.protocol?.replace(/:$/, "").toLowerCase() ?? "";
-  const path = `${input.pathname || "/"}${input.search || ""}`;
+  const legacyPath = input.pathname === "/services/plumbing-Plumbing"
+    ? "/services/plumbing"
+    : null;
+  const path = `${legacyPath ?? (input.pathname || "/")}${input.search || ""}`;
 
   if (hostname === APEX_HOST) {
     return `https://${CANONICAL_HOST}${path}`;
   }
 
-  if (hostname === CANONICAL_HOST && protocol === "http") {
+  if (hostname === CANONICAL_HOST && (protocol === "http" || legacyPath)) {
     return `https://${CANONICAL_HOST}${path}`;
   }
 

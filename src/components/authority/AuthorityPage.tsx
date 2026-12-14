@@ -6,6 +6,7 @@ import { ContentDiscovery } from "./ContentDiscovery";
 import { Button } from "@/components/Button";
 import { PageIntro } from "@/components/templates/PageIntro";
 import { buildPageOutline } from "@/lib/authority/outline";
+import { fetchPublishedPages } from "@/lib/authority/query";
 import { requestHref } from "@/lib/intake/context";
 import { ServiceLanding } from "./ServiceLanding";
 import type { ReactNode } from "react";
@@ -29,7 +30,10 @@ type Props = {
   discoveryPages?: import("@/lib/authority/types").ContentPageRecord[];
 };
 
-export function AuthorityPage({ page, children, discoveryPages }: Props) {
+export async function AuthorityPage({ page, children, discoveryPages }: Props) {
+  const isServicePage = page.page_type === "SERVICE" || page.page_type === "SERVICE_LOCATION";
+  // Share the discovery query with the service budget link rather than fetching twice.
+  const pages = discoveryPages ?? (isServicePage ? await fetchPublishedPages() : undefined);
   const townLocation = page.page_type === "LOCATION" ? page.primary_location_id : null;
   const outline = buildPageOutline(page);
   const kinds: Record<string, string> = { LOCATION: "In your neighborhood", PROBLEM: "Start with what you see", GUIDE: "Homeowner guide", COST_GUIDE: "Planning your project", COMPARISON: "Know your options", PROJECT: "Project story", CORE: "About A5" };
@@ -102,8 +106,8 @@ export function AuthorityPage({ page, children, discoveryPages }: Props) {
             Published for review — not indexed.
           </p>
         ) : null}
-        {page.page_type === "SERVICE" || page.page_type === "SERVICE_LOCATION" ? (
-          <ServiceLanding page={page}><AuthoritySections page={page} />{children}</ServiceLanding>
+        {isServicePage ? (
+          <ServiceLanding page={page} pages={pages ?? []}><AuthoritySections page={page} />{children}</ServiceLanding>
         ) : <>
           <PageIntro eyebrow={page.page_type === "CORE" && getCountyBySlug(page.slug) ? "North Jersey home services" : kinds[page.page_type]} title={page.h1} />
           {page.page_type === "CORE" && getCountyBySlug(page.slug) && <p style={{marginBottom:"2rem"}}><a href="#municipalities">Find your municipality and request service</a></p>}
@@ -128,7 +132,7 @@ export function AuthorityPage({ page, children, discoveryPages }: Props) {
           </div>
         </>}
 
-        <ContentDiscovery page={page} pages={discoveryPages} />
+        <ContentDiscovery page={page} pages={pages} />
       </div>
       <MobileActions href={pageRequestHref} />
     </main>

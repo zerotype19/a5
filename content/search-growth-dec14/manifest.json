@@ -1,0 +1,415 @@
+{
+  "expected": [
+    {
+      "id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "updated_at": "2026-11-09T15:08:21.248696Z"
+    },
+    {
+      "id": "41925100-219a-447f-8ffb-3381330613e3",
+      "updated_at": "2026-11-11T15:11:32.138375Z"
+    }
+  ],
+  "updates": [
+    {
+      "id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "fields": {
+        "title": "Appliance repair costs by type",
+        "meta_title": "Appliance Repair Costs: Refrigerator, Washer, Dryer & More",
+        "meta_description": "Compare published repair costs for refrigerators, dishwashers, washers, dryers and ovens. See what a quote should include and when to consider replacement.",
+        "h1": "Appliance repair costs: what to budget",
+        "primary_question": "What should I budget for an appliance repair?",
+        "direct_answer": "HomeGuide lists $100–$400 for an appliance repair nationally, with different ranges for each appliance. The failed part and access can change the bill. Use the figures below to plan, then ask for a total covering diagnosis, parts, labor and any return visit.",
+        "sections": [
+          {
+            "type": "COST_ESTIMATES",
+            "heading": "Repair costs by appliance",
+            "rows": [
+              {
+                "label": "Refrigerator",
+                "amount": "$125–$500",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Ask whether the diagnosed component has separate warranty coverage.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Dishwasher",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Confirm access, testing and any removal or reinstallation in the quote.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Washing machine",
+                "amount": "$100–$400",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Mention stacked units and tight laundry closets before booking.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Dryer",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Ask whether the quote covers the dryer, exhaust vent or both.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Oven",
+                "amount": "$150–$350",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. Give the model and say whether it is built in or part of a range.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              },
+              {
+                "label": "Stove",
+                "amount": "$100–$300",
+                "unit": "per repair",
+                "geography": "National reference · HomeGuide, July 2025",
+                "basis": "Parts and labor. State the model and fuel type so the provider can confirm coverage.",
+                "source_id": "ebdc23b8-130a-51dd-94fa-52bac96c0d5b"
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What these ranges tell you",
+            "paragraphs": [
+              "The appliance ranges above come from HomeGuide’s July 14, 2025 guide and include parts and labor. A diagnosis-only visit is a different charge, and a general range is not a ceiling for a major repair.",
+              "For comparison, Fixr’s January 30, 2025 guide lists $100–$300 for appliance repairs overall. Its broad range is not a separate quote for each appliance. We checked both sources on December 14, 2026; neither is a New Jersey price survey."
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What should the repair quote include?",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "The visit and diagnosis",
+                "body": "Ask what you owe for the visit if you decline the repair, and whether that payment is credited if you go ahead. A low diagnostic charge does not tell you the final repair price.",
+                "links": [
+                  {
+                    "href": "/cost-guides/appliance-diagnostic-fee-repair-or-replace",
+                    "label": "Questions to ask about diagnostic fees"
+                  }
+                ]
+              },
+              {
+                "title": "Parts, labor and the return visit",
+                "body": "Get the identified fault, proposed part and complete repair total in writing. Confirm parts availability, a second visit if needed, testing and the repair warranty before approving the work."
+              },
+              {
+                "title": "Getting to the appliance",
+                "body": "Mention a stacked washer and dryer, built-in panels, stairs or tight cabinetry. Ask who will move the appliance and whether removal and reinstallation are included. Do not move a heavy unit just to prepare a request."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Questions for your appliance",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "Refrigerator: check the component warranty",
+                "body": "Ask which component failed and whether parts, labor or both are covered. Whirlpool notes that some models have longer coverage for sealed refrigeration components than for the appliance overall. Check your own model’s terms before authorizing a paid repair."
+              },
+              {
+                "title": "Dishwasher: compare a complete replacement price",
+                "body": "If you are considering replacement, include installation, the connection kit and removal of the old machine. Ask the installer whether the existing water, drain, electrical connection and cabinet opening are suitable. Any separate work belongs in the comparison."
+              },
+              {
+                "title": "Washer: account for a stacked pair",
+                "body": "For stacked laundry, check replacement compatibility with the other appliance and its stacking kit. Ask whether separating and reinstalling the pair is included. For repair, tell the provider whether the problem happens during filling, washing, draining or spinning."
+              },
+              {
+                "title": "Dryer: distinguish the appliance from the vent",
+                "body": "Describe whether clothes stay cold, remain damp or take unusually long to dry. Whirlpool notes that restricted airflow can cause long drying times, even with a new dryer. Ask whether the diagnosis and quote cover appliance repair, vent work or both."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Repair or replace: compare the whole job",
+            "paragraphs": [
+              "Start with the diagnosed fault and a written repair price. Then price a replacement that fits your home, including delivery, installation, connection parts and removal. GE Appliances’ installation requirements show why existing hookups, cabinet openings and stacking kits can affect that second option.",
+              "Consider warranty coverage, previous repairs, parts availability and how long you can be without the appliance. If replacement also requires plumbing, electrical or cabinet work, include that in the decision. A fixed age or percentage rule cannot account for all of these details."
+            ],
+            "links": [
+              {
+                "href": "/guides/compare-home-service-estimates",
+                "label": "Compare the complete estimates"
+              }
+            ]
+          },
+          {
+            "type": "QUESTION_ANSWER",
+            "items": [
+              {
+                "question": "Does the repair price include the diagnostic fee?",
+                "answer": "Confirm that before booking. Ask whether the visit charge is credited toward an approved repair or added to the repair total. Get the amount you owe if you decide not to proceed."
+              },
+              {
+                "question": "What if the appliance is still under warranty?",
+                "answer": "Check the model’s warranty and contact the manufacturer or plan provider before authorizing paid work. Ask which parts and labor are covered and how to arrange service under that coverage."
+              },
+              {
+                "question": "Will every repair company service my appliance?",
+                "answer": "Confirm the appliance type, brand, model and fuel type before paying for a visit. Also mention built-in or stacked equipment so the company can confirm the job is within its scope."
+              },
+              {
+                "question": "What should I send with a repair request?",
+                "answer": "Include the appliance type, brand, model if safely accessible, approximate age and what is going wrong. A photo of an error code can help. Do not take the appliance apart or assume the code identifies the part that needs replacing."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Plan the next step",
+            "paragraphs": [],
+            "links": [
+              {
+                "href": "/guides/prepare-for-an-appliance-repair-visit",
+                "label": "Prepare for an appliance repair visit"
+              },
+              {
+                "href": "/services/appliance-repair",
+                "label": "Find local appliance repair help"
+              },
+              {
+                "href": "/cost-guides/home-service-estimates-faq",
+                "label": "More questions about service estimates"
+              }
+            ]
+          },
+          {
+            "type": "SOURCE_LIST",
+            "heading": "Sources and review"
+          },
+          {
+            "type": "CTA",
+            "title": "Need help with an appliance?",
+            "description": "Tell us the brand and what is going wrong. Free to request. No obligation to hire.",
+            "primaryLabel": "Find an appliance repair pro"
+          }
+        ],
+        "cost_methodology": "A5 rechecked the original HomeGuide and Fixr pricing references on December 14, 2026. HomeGuide’s article retains its July 14, 2025 editorial date; Fixr retains January 30, 2025. Appliance-specific figures are HomeGuide’s published parts-and-labor ranges. Fixr’s overall range is kept separately for context. Figures are not averaged, adjusted for New Jersey or validated against A5 invoices. Manufacturer sources support warranty, access, installation and ventilation questions, not price estimates.",
+        "cost_geography": "Published national planning references; ask the professional for the price of your actual job.",
+        "last_reviewed_at": "2026-12-14T18:43:15.635739Z",
+        "reviewed_at": "2026-12-14T18:43:15.635739Z"
+      }
+    },
+    {
+      "id": "41925100-219a-447f-8ffb-3381330613e3",
+      "fields": {
+        "title": "Masonry Repairs in Morristown: Brick Steps, Mortar & Pavers",
+        "meta_title": "Morristown Masonry Repairs: Brick Steps, Mortar & Pavers",
+        "meta_description": "Find local help for brick step repairs, crumbling mortar and uneven pavers in Morristown, NJ. Share your project with A5. Free to request.",
+        "h1": "Masonry repairs in Morristown, NJ",
+        "primary_question": "Need help with brick steps, mortar or pavers in Morristown?",
+        "direct_answer": "Tell us about the damaged steps, brickwork or pavers at your Morristown home. Add a few photos if you have them, and we’ll help find a local masonry pro. Free to request. No obligation to hire.",
+        "sections": [
+          {
+            "type": "RICH_TEXT",
+            "heading": "What needs fixing?",
+            "paragraphs": [],
+            "items": [
+              {
+                "title": "Brick steps and landings",
+                "body": "Missing mortar, broken bricks and a loose tread may call for different work. Ask the mason what can be repaired, what needs replacing and whether the support beneath the steps needs attention. If a step is loose, keep people off it while you arrange an assessment.",
+                "links": [
+                  {
+                    "label": "Brick step repair or rebuilding",
+                    "href": "/services/masonry/brick-step-repair"
+                  }
+                ]
+              },
+              {
+                "title": "Crumbling mortar and open joints",
+                "body": "Repointing removes damaged mortar from the joints and replaces it. Ask which areas need work and what mortar suits the existing brick. Water or movement may also need attention; filling the joints alone will not fix those causes.",
+                "links": [
+                  {
+                    "label": "Help with loose or crumbling mortar",
+                    "href": "/services/masonry/loose-mortar"
+                  }
+                ]
+              },
+              {
+                "title": "Uneven walks, patios and pavers",
+                "body": "Settled pavers can sometimes be lifted and relaid after the problem underneath is addressed. Ask whether the quote includes base repairs, drainage, edge support and replacement pieces. Show where the surface meets the steps, driveway or lawn.",
+                "links": [
+                  {
+                    "label": "Sunken or rocking pavers",
+                    "href": "/services/masonry/sunken-pavers"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "Send a few details to get started",
+            "paragraphs": [
+              "You do not need to choose a repair method before asking for help. Describe the damaged area, your Morristown location and what you want to put right."
+            ],
+            "items": [
+              {
+                "title": "Show the whole job",
+                "body": "Take a photo of the full set of steps, wall or walkway, then a closer view of the damage from a safe place. Include nearby railings, downspouts and adjoining surfaces."
+              },
+              {
+                "title": "Say what has changed",
+                "body": "Mention when the problem appeared, whether it gets worse after rain and any previous repairs. Do not pull at loose bricks or step on an unstable surface to test it."
+              },
+              {
+                "title": "Mention access",
+                "body": "Say if this is your main entrance, whether there is another way in and where materials and debris could be moved. Include any gate, shared access or parking limitation the mason should know about."
+              }
+            ]
+          },
+          {
+            "type": "RICH_TEXT",
+            "heading": "What to compare in a masonry quote",
+            "paragraphs": [
+              "A quote for repointing a few joints is different from one that includes replacing bricks or rebuilding steps. Ask for the work to be described clearly before comparing totals."
+            ],
+            "items": [
+              {
+                "title": "The repair area and materials",
+                "body": "Identify the steps, joints or paved area included. Ask what can be reused, what will be replaced and how the brick, mortar or paver finish will match."
+              },
+              {
+                "title": "The work underneath",
+                "body": "If the mason recommends base, support or drainage work, ask why it is needed and whether it is included in the price."
+              },
+              {
+                "title": "Cleanup and access to your home",
+                "body": "Confirm debris removal, protection of nearby surfaces and any lawn or planting repairs. Agree how you will enter the house while the work is underway."
+              },
+              {
+                "title": "Changes found during the job",
+                "body": "Ask how additional work will be explained and priced before you approve it. Confirm the proposed start date and expected time on site."
+              }
+            ],
+            "links": [
+              {
+                "label": "Masonry cost and estimate guide",
+                "href": "/cost-guides/masonry-cost"
+              },
+              {
+                "label": "Compare masonry repair proposals",
+                "href": "/guides/compare-masonry-repair-proposals"
+              }
+            ]
+          },
+          {
+            "type": "QUESTION_ANSWER",
+            "items": [
+              {
+                "question": "Can old bricks and pavers be reused?",
+                "answer": "Ask the mason which pieces are sound enough to keep and where replacements are needed. For older brickwork, discuss the mortar as well as the brick color; compatibility matters to the repair."
+              },
+              {
+                "question": "Will my Morristown masonry project need a permit?",
+                "answer": "For a property in the Town of Morristown, ask Building & Construction about the project address and planned work before work starts. The office can help determine permit requirements. Confirm who will handle any required approvals with your mason."
+              },
+              {
+                "question": "Is it free to request a masonry pro?",
+                "answer": "Yes. It is free to request help through A5, with no obligation to hire. Discuss the estimate and timing with the pro, then decide whether to go ahead."
+              }
+            ]
+          },
+          {
+            "type": "RELATED_CONTENT",
+            "heading": "More help planning the repair"
+          },
+          {
+            "type": "SOURCE_LIST",
+            "heading": "Repair references and Morristown permit help"
+          },
+          {
+            "type": "CTA",
+            "title": "Find a masonry pro in Morristown",
+            "description": "Tell us what needs fixing. Free to request. No obligation to hire.",
+            "primaryLabel": "Find a home pro"
+          }
+        ],
+        "reviewed_at": "2026-12-14T18:41:00.532759Z",
+        "last_reviewed_at": "2026-12-14T18:41:00.532759Z"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "a20904f8-068b-5b27-92d1-a7e571dd1a96",
+      "title": "GE Appliances: delivery, installation and removal",
+      "url": "https://www.geappliances.com/appliance-delivery-installation",
+      "publisher": "GE Appliances",
+      "source_type": "MANUFACTURER",
+      "retrieved_at": "2026-12-14T18:43:15.635739Z",
+      "reviewed_at": "2026-12-14T18:43:15.635739Z",
+      "created_at": "2026-12-14T18:43:15.635739Z"
+    },
+    {
+      "id": "10ee6a04-bc90-5a71-8201-249c7693b78e",
+      "title": "Whirlpool: dryer not drying or taking too long",
+      "url": "https://producthelp.whirlpool.com/Laundry/Dryers/Product_Info/Dryer_Product_Assistance/Dryer_is_not_Drying_or_Experiencing_Long_Dry_Times",
+      "publisher": "Whirlpool",
+      "source_type": "MANUFACTURER",
+      "retrieved_at": "2026-12-14T18:43:15.635739Z",
+      "reviewed_at": "2026-12-14T18:43:15.635739Z",
+      "created_at": "2026-12-14T18:43:15.635739Z"
+    }
+  ],
+  "sourceLinks": [
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "8191b80f-ba7f-5141-94b7-3ea6b07af61f",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "a20904f8-068b-5b27-92d1-a7e571dd1a96",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "source_id": "10ee6a04-bc90-5a71-8201-249c7693b78e",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "abd81859-c310-58f8-a02f-cbef15a5b1c5",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "fabbe715-bc9e-4283-8b50-9c463273106f",
+      "relationship_type": "SUPPORTS"
+    },
+    {
+      "content_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "source_id": "b7fc8e4b-24c5-4a6e-8578-11436be49575",
+      "relationship_type": "SUPPORTS"
+    }
+  ],
+  "relationships": [
+    {
+      "from_page_id": "6339ff4f-37bb-5a8c-8e22-208dabf332c6",
+      "to_page_id": "091f1125-3960-56cc-ab94-5cd77ae2d45c",
+      "relationship_type": "SUPPORTING_GUIDE"
+    },
+    {
+      "from_page_id": "41925100-219a-447f-8ffb-3381330613e3",
+      "to_page_id": "33956fe0-e410-531d-87c4-94566c3b65e6",
+      "relationship_type": "COST_GUIDE"
+    },
+    {
+      "from_page_id": "10000000-0000-4000-8000-000000000004",
+      "to_page_id": "33956fe0-e410-531d-87c4-94566c3b65e6",
+      "relationship_type": "COST_GUIDE"
+    }
+  ]
+}

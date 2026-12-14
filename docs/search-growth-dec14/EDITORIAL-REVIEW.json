@@ -1,0 +1,94 @@
+{
+  "sha256": "5cb58eddfacaf4b2b907bf476f1c1ad070c9813a5a10043feb7a5f80077873a1",
+  "allow_apply": true,
+  "verdict": "APPROVED",
+  "reviewed_at": "2026-12-14T18:46:34.806482+00:00",
+  "reviewed_by": "independent-editorial-review-conversion-audit",
+  "scope": {
+    "manifest": "content/search-growth-dec14/manifest.json",
+    "new_pages": 0,
+    "substantive_refreshes": 2,
+    "paths": [
+      "/cost-guides/appliance-repair-cost",
+      "/morristown/masonry"
+    ],
+    "new_source_records": 2,
+    "new_source_associations": 6,
+    "new_relationships": 3,
+    "authorization": "Owner-authorized A5 search and lead growth task; editorial approval for this exact manifest only."
+  },
+  "drafts": [
+    {
+      "file": "content/search-growth-dec14/appliance-cost-draft.json",
+      "sha256": "a3695037d44b503bd41c6d2c3ca64c707220f761d5b66322a2d0747ca62a4cca",
+      "verdict": "APPROVED"
+    },
+    {
+      "file": "content/search-growth-dec14/morristown-masonry-draft.json",
+      "sha256": "3ad01313fb9ac7a43a2f9e6aea0d12d994344869569a15375eba45285cd0f91c",
+      "verdict": "APPROVED"
+    }
+  ],
+  "evidence": [
+    {
+      "reference": "docs/search-growth-dec14/APPLIANCE-RESEARCH.md",
+      "verification": "Independently rechecked HomeGuide appliance table and July 14, 2025 editorial date; Fixr public HTTP 200, displayed overall range and January 30, 2025 dateModified. Six appliance figures retain the original HomeGuide source ID, parts-and-labor unit and national scope. No New Jersey estimate or universal repair threshold is claimed."
+    },
+    {
+      "reference": "https://homeguide.com/costs/appliance-repair-costs",
+      "verification": "Six proposed appliance ranges and parts-and-labor scope match the source; historical editorial date is retained."
+    },
+    {
+      "reference": "https://www.fixr.com/costs/kitchen-appliance-repair",
+      "verification": "Overall range and original editorial date remain separate from appliance-specific figures."
+    },
+    {
+      "reference": "https://www.geappliances.com/appliance-delivery-installation",
+      "verification": "Installation, connection and stacked-appliance requirements support quote-comparison questions; GE terms are not represented as A5 provider promises."
+    },
+    {
+      "reference": "https://www.whirlpool.com/blog/kitchen/warranties.html",
+      "verification": "Model-dependent sealed-refrigeration component coverage supports checking individual warranty terms; no universal warranty period is asserted."
+    },
+    {
+      "reference": "https://producthelp.whirlpool.com/Laundry/Dryers/Product_Info/Dryer_Product_Assistance/Dryer_is_not_Drying_or_Experiencing_Long_Dry_Times",
+      "verification": "Restricted airflow and old venting can affect a new dryer; the draft asks about scope and gives no hazardous repair instructions."
+    },
+    {
+      "reference": "docs/search-growth-dec14/MASONRY-RESEARCH.md",
+      "verification": "Independently reviewed the Town of Morristown permit-help page, National Park Service repointing brief, Brick Industry Association repointing brief and CMHA settlement guidance. Claims remain general repair-planning guidance with one address-specific permit question."
+    },
+    {
+      "reference": "https://www.townofmorristown.org/building",
+      "verification": "Office staff can help determine whether a construction permit is required; no exemption, permit cost or approval schedule is promised."
+    },
+    {
+      "reference": "https://www.nps.gov/orgs/1739/upload/preservation-brief-02-repointing.pdf",
+      "verification": "Repointing definition, underlying causes and compatible mortar guidance support the draft."
+    },
+    {
+      "reference": "https://www.gobrick.com/media/file/repointing-brick-masonry.pdf",
+      "verification": "July 2005 brief supports the repointing definition and identifying affected joints."
+    },
+    {
+      "reference": "https://www.cmha.org/news-and-insights/tips-to-maintain-the-investment-and-beauty-of-your-hardscape-project/",
+      "verification": "Settlement guidance supports conditional lifting and reinstalling of pavers after underlying issues are addressed."
+    },
+    {
+      "reference": "Existing published content registry, reviewed December 14, 2026",
+      "verification": "Both baselines match current inventory after parsing stored sections JSON; all ten inline destinations and all relationship endpoints are PUBLISHED/indexable. Existing price-input and municipal-source associations exist and remain intact. Historical source rows are unchanged."
+    },
+    {
+      "reference": "content/search-growth-dec14/manifest.json",
+      "verification": "Manifest arrays exactly combine the two approved drafts: two revision guards, two updates, two source records, six source links and three relationships. URL identities, publication/indexability flags and December 9 page bodies are unchanged."
+    },
+    {
+      "reference": "AGENTS.md public-copy direction",
+      "verification": "Plain homeowner language, existing Find a home pro convention and free/no-obligation wording. No unsupported credentials, guaranteed availability, invented projects or expanded description of A5 mechanics."
+    }
+  ],
+  "limits": [
+    "Editorial approval is not a publication receipt. Required code checks, mobile layout review, guarded D1 execution and live readback remain separate release gates.",
+    "No traffic or lead improvement is claimed by this review."
+  ]
+}

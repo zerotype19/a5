@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {buildCostLibraryGroups} from '../src/lib/authority/cost-library.ts';
+import {buildCostLibraryGroups,serviceCostGuideHref} from '../src/lib/authority/cost-library.ts';
+import {SERVICES} from '../config/services.ts';
 import {validateForPublication} from '../src/lib/authority/validate.ts';
 import {buildDiscoveryGroups} from '../src/lib/authority/discovery.ts';
 import {buildSitemapEntries} from '../src/lib/authority/sitemap.ts';
@@ -32,4 +33,22 @@ test('new guides join service discovery and sitemap only when published',()=>{
  const urls=buildSitemapEntries(plan.pages).map(p=>p.url);
  for(const p of plan.pages){const prefix=p.page_type==='GUIDE'?'guides':'cost-guides';assert.ok(urls.includes(`https://www.a5homeservices.com/${prefix}/${p.slug}`));if(p.primary_service_id){const service={...p,id:'service-'+p.primary_service_id,page_type:'SERVICE' as const};assert.ok(buildDiscoveryGroups(service,plan.pages).flatMap(g=>g.links).some(l=>l.path===`/cost-guides/${p.slug}`));}}
  assert.ok(!buildSitemapEntries(plan.pages.map(p=>({...p,status:'DRAFT',indexable:false}))).some(p=>plan.pages.some(q=>p.url.endsWith('/'+q.slug))));
+});
+
+test('service budget links go directly to each published main cost guide',()=>{
+ const pages=[...plan.pages,...original.pages].reverse();
+ for(const service of SERVICES){
+  assert.equal(serviceCostGuideHref(service,pages),`/cost-guides/${service.slug}-cost`);
+ }
+});
+test('service budget links fall back when the main guide is unavailable or mismatched',()=>{
+ const service=SERVICES.find(service=>service.id==='plumbing')!;
+ const reference=original.pages.find(page=>page.slug==='plumbing-cost')!;
+ for(const patch of [
+  {status:'DRAFT' as const}, {indexable:false}, {primary_service_id:'electrical'},
+  {page_type:'GUIDE' as const}, {slug:'toilet-repair-vs-replacement-cost'},
+ ]){
+  assert.equal(serviceCostGuideHref(service,[...plan.pages,{...reference,...patch}]),'/cost-guides#plumbing');
+ }
+ assert.equal(serviceCostGuideHref(service,[]),'/cost-guides#plumbing');
 });
