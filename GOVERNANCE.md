@@ -106,7 +106,7 @@ Secret **names** are documented in `/docs/SECRETS.md`. Actual values belong only
 
 ## Architecture decisions
 
-Locked decisions live in `/docs/decisions/` (ADR-001 through ADR-010). An approved ADR may not be silently reversed. If implementation conflicts with an ADR: **STOP** and request an architectural decision.
+Locked decisions live in `/docs/decisions/` (ADR-001 through ADR-011). An approved ADR may not be silently reversed. If implementation conflicts with an ADR: **STOP** and request an architectural decision.
 
 ## Product registries
 
@@ -124,7 +124,7 @@ Meaningfully new capabilities must be capable of remaining disabled via environm
 
 ## Database changes
 
-All database changes require migrations under `/supabase/migrations/`. No destructive production migration without explicit owner approval.
+Following the owner-approved ADR-011 cutover, active database changes require versioned migrations under `/migrations/d1/`. Preserve `/supabase/migrations/` as historical recovery evidence; do not apply it to the active runtime. No destructive production migration without explicit owner approval.
 
 ## Dependency policy
 

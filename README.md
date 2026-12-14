@@ -14,7 +14,7 @@ Contact (owner-confirmed): `(973) 437-5517` · `hello@a5homeservices.com`
 - Cloudflare Workers via the pinned vinext adapter (ADR-003), plus DNS, HTTPS, and Turnstile. Resend and GA4 are not required to launch.
 - Native Cloudflare bindings; no Supabase runtime client. A disabled compatibility helper and a development-only SDK type dependency preserve historical scripts.
 
-The December 14 migration implementation is tracked in [the migration task](docs/migration/CLOUDFLARE-D1-TASK.md) and [auth/storage checklist](docs/migration/AUTH-STORAGE.md). Source changes alone are not a production cutover or Supabase shutdown receipt.
+The December 14 Cloudflare migration is live and Supabase is reversibly paused. See [verified migration results](docs/migration/VALIDATION.md), [the migration task](docs/migration/CLOUDFLARE-D1-TASK.md) and [auth/storage implementation](docs/migration/AUTH-STORAGE.md).
 
 See [`GOVERNANCE.md`](./GOVERNANCE.md) and [`docs/`](./docs/) before contributing.
 

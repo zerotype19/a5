@@ -1,6 +1,6 @@
 # ADR-011: Cloudflare D1, R2 and Access
 
-- **Status:** Accepted by owner, implementation/cutover verification in progress
+- **Status:** Accepted by owner; production migration and reversible Supabase pause verified December 14, 2026
 - **Date:** 2026-12-14
 - **Owner decision:** “we need to transition off supabase to cloudflare. please migrate off and shut supabase off”. The owner subsequently approved the exact private-data/photo destination and Access login replacement for the existing administrator.
 
@@ -19,3 +19,7 @@ Record encrypted source backups and full-row/photo checksum receipts privately. 
 Post-cutover rollback requires a fresh D1 export and replay of new records, notification states and photos before restoring the previous runtime. Reverting code alone is insufficient. Recovery tools never replay automatically. Old Supabase publishing paths fail closed; future content uses a target-checked, revision-guarded D1 release with backup/readback receipts.
 
 No new product claims, matching model, analytics definitions, outreach or paid acquisition are authorized by this migration.
+
+## Verified release
+
+Production verification, exact revisions, retirement evidence and validation limits are recorded in [migration validation](../migration/VALIDATION.md). The source project is paused; restoration requires reconciliation of post-cutover data.
