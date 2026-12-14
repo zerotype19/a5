@@ -1,4 +1,4 @@
-import {getSupabaseAdmin} from '../supabase/admin.ts';
+import {getDatabase} from '../db/client.ts';
 import {hashOpportunityToken,isOpportunityToken,createOpportunityToken} from '../opportunity/token.ts';
 import {sendResendEmail} from '../email/resend.ts';
 import {getServiceById,type ServiceId} from '../../../config/services.ts';
@@ -11,8 +11,8 @@ export function buildCheckinEmail(party:'HOMEOWNER'|'VENDOR',url:string){
  const safe=text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  return{subject:'How is your home project going?',text,html:`<p>${safe.replace(url, `<a href="${url}">Share a private update</a>`).replaceAll('\n','<br/>')}</p>`};
 }
-export async function sendNetworkCheckin(assignmentId:string,party:'HOMEOWNER'|'VENDOR',actorId:string,retryUncertain:boolean,dependencies?:{db?:ReturnType<typeof getSupabaseAdmin>;send?:typeof sendResendEmail}){
- const db=dependencies?.db??getSupabaseAdmin(),token=createOpportunityToken();
+export async function sendNetworkCheckin(assignmentId:string,party:'HOMEOWNER'|'VENDOR',actorId:string,retryUncertain:boolean,dependencies?:{db?:ReturnType<typeof getDatabase>;send?:typeof sendResendEmail}){
+ const db=dependencies?.db??getDatabase(),token=createOpportunityToken();
  const {data,error}=await db.rpc('admin_prepare_network_checkin',{p_assignment_id:assignmentId,p_party:party,p_token_hash:token.hash,p_actor_user_id:actorId,p_retry_uncertain:retryUncertain});
  const row=Array.isArray(data)?data[0]:data;
  if(error||!row?.ok)return{ok:false,code:row?.error_code??'prepare_failed'};
@@ -23,9 +23,9 @@ export async function sendNetworkCheckin(assignmentId:string,party:'HOMEOWNER'|'
  if(finished.error||finished.data!==true)return{ok:false,code:'delivery_state_uncertain'};
  return sent.ok?{ok:true,code:'sent'}:{ok:false,code:status==='UNCERTAIN'?'delivery_uncertain':'delivery_failed'};
 }
-export async function loadCheckin(token:string,client?:ReturnType<typeof getSupabaseAdmin>){
+export async function loadCheckin(token:string,client?:ReturnType<typeof getDatabase>){
  if(process.env.ENABLE_NETWORK_FOLLOWUP!=='true'||!isOpportunityToken(token))return null;
- const db=client??getSupabaseAdmin();
+ const db=client??getDatabase();
  const {data:invite,error}=await db.from('network_invitations').select('id,assignment_id,party,expires_at,revoked_at,status').eq('token_hash',hashOpportunityToken(token)).maybeSingle();
  if(error||!invite||invite.revoked_at||invite.status==='FAILED'||Date.parse(invite.expires_at)<=Date.now())return null;
  const assignment=await db.from('lead_assignments').select('accepted_at,lead_id,vendors(business_name)').eq('id',invite.assignment_id).single();

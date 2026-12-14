@@ -156,14 +156,13 @@ describe("A5-007 migration + authorization surface", () => {
     assert.doesNotMatch(actions, /process\.env\.NEXT_PUBLIC_.*SERVICE_ROLE/);
   });
 
-  it("does not expose mutations to browser supabase clients", () => {
+  it("does not expose database bindings or retired clients to browser components", () => {
     for (const path of [
-      "src/lib/supabase/browser.ts",
       "src/components/admin/AdminLoginForm.tsx",
       "src/components/admin/LeadOperationsPanels.tsx",
     ]) {
       const source = read(path);
-      assert.doesNotMatch(source, /getSupabaseAdmin/);
+      assert.doesNotMatch(source, /getSupabaseAdmin|@supabase|lib\/db\/client|getDatabase/);
       assert.doesNotMatch(source, /SUPABASE_SERVICE_ROLE_KEY/);
     }
   });

@@ -47,12 +47,11 @@ describe("A5-005 photo validation", () => {
 
 describe("A5-005 upload grant", () => {
   it("issues and verifies a grant; rejects mismatch and bare lead credentials in API", () => {
-    process.env.SUPABASE_SERVICE_ROLE_KEY =
-      process.env.SUPABASE_SERVICE_ROLE_KEY || "test-service-role-material";
+    process.env.PHOTO_GRANT_SECRET = "test-photo-secret-with-at-least-32-characters";
     const token = issuePhotoUploadGrant({
       leadId: "11111111-1111-4111-8111-111111111111",
       submissionKey: "22222222-2222-4222-8222-222222222222",
-      paths: ["11111111-1111-4111-8111-111111111111/a.jpg"],
+      files: [{ path: "11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg", mimeType: "image/jpeg", fileSize: 1024, originalFilename: "project.jpg" }],
     });
     const ok = verifyPhotoUploadGrant(token, {
       submissionKey: "22222222-2222-4222-8222-222222222222",
@@ -68,7 +67,7 @@ describe("A5-005 upload grant", () => {
     assert.match(prepare, /claimedLeadId/);
     assert.match(prepare, /claimedPublicReference/);
     assert.match(prepare, /submission_key/);
-    assert.match(prepare, /createSignedUploadUrl/);
+    assert.match(prepare, /issuePhotoUploadGrant/);
   });
 });
 
@@ -107,14 +106,14 @@ describe("A5-005 migration + UI wiring", () => {
     };
     assert.equal(pkg.dependencies["sharp"], undefined);
     assert.equal(pkg.dependencies["heic-convert"], undefined);
-    assert.equal(pkg.dependencies["@supabase/supabase-js"] !== undefined, true);
     assert.equal(existsSync(join(root, "docs/migrations/A5-005-project-photos-storage.md")), true);
   });
 
   it("keeps service-role out of browser photo helper", () => {
     const browser = read("src/lib/photos/browser-upload.ts");
-    assert.match(browser, /NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+    assert.match(browser, /photo-uploads\/object/);
+    assert.doesNotMatch(browser, /SUPABASE/);
     assert.doesNotMatch(browser, /SERVICE_ROLE/);
-    assert.match(browser, /uploadToSignedUrl/);
+    assert.match(browser, /authorization/);
   });
 });

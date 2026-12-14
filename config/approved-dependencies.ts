@@ -6,8 +6,6 @@
  */
 
 export const BASELINE_RUNTIME_DEPENDENCIES = [
-  "@supabase/ssr",
-  "@supabase/supabase-js",
   "next",
   "react",
   "react-dom",
@@ -20,6 +18,7 @@ export const APPROVED_HOSTING_RUNTIME_DEPENDENCIES = {
 } as const;
 
 export const BASELINE_DEV_DEPENDENCIES = [
+  "@supabase/supabase-js", // Type-check historical scripts only; runtime retired December 14, 2026.
   "@types/node",
   "@types/react",
   "@types/react-dom",

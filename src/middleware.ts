@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { canonicalRedirectTarget } from "@/lib/host/canonical-redirect";
-import { updateAdminSession } from "@/lib/supabase/middleware";
 
 function requestProtocol(request: NextRequest): string {
   const visitor = request.headers.get("cf-visitor");
@@ -28,12 +27,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 301);
   }
 
-  if (request.nextUrl.pathname.startsWith("/admin")) {
-    return updateAdminSession(request);
-  }
-
   const response = NextResponse.next();
-  if (/^\/(opportunity|check-in)(?:\/|$)/.test(request.nextUrl.pathname)) {
+  if (/^\/(admin|opportunity|check-in|api\/photo-uploads)(?:\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
     response.headers.set("Referrer-Policy", "no-referrer");
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");

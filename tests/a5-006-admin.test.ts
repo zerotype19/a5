@@ -59,21 +59,8 @@ describe("A5-006 migration + security surface", () => {
     assert.match(doc, /Do \*\*not\*\* put passwords/);
   });
 
-  it("approves @supabase/ssr in dependency registry", () => {
-    const deps = read("docs/DEPENDENCIES.md");
-    assert.match(deps, /@supabase\/ssr/);
-    assert.match(deps, /\*\*Approved\*\*/);
-    const pkg = JSON.parse(read("package.json")) as {
-      dependencies: Record<string, string>;
-    };
-    assert.equal(pkg.dependencies["@supabase/ssr"] !== undefined, true);
-  });
-
   it("admin browser clients never embed service-role", () => {
     for (const path of [
-      "src/lib/supabase/browser.ts",
-      "src/lib/supabase/server.ts",
-      "src/lib/supabase/middleware.ts",
       "src/components/admin/AdminLoginForm.tsx",
       "src/components/admin/AdminShell.tsx",
     ]) {
@@ -85,9 +72,11 @@ describe("A5-006 migration + security surface", () => {
 
   it("authorization order is session then allowlist", () => {
     const auth = read("src/lib/admin/authorize.ts");
-    assert.match(auth, /getUser/);
-    assert.match(auth, /admin_users/);
-    assert.match(auth, /active/);
+    assert.match(auth, /validateAccessJwt/);
+    assert.match(auth, /authorizeVerifiedIdentity/);
+    const identity = read("src/lib/auth/admin-identity.ts");
+    assert.match(identity, /admin_users/);
+    assert.match(identity, /active/);
   });
 
   it("rejects photo credentials without admin gate", () => {
@@ -134,6 +123,7 @@ describe("A5-006 migration + security surface", () => {
   it("login has no signup or social providers", () => {
     const login = read("src/components/admin/AdminLoginForm.tsx");
     assert.doesNotMatch(login, /signUp|signInWithOAuth|magic.?link|forgot/i);
-    assert.match(login, /signInWithPassword/);
+    assert.doesNotMatch(login, /signInWithPassword|type="password"/);
+    assert.match(login, /Continue to Operations/);
   });
 });

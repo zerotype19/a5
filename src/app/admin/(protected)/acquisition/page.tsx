@@ -1,7 +1,7 @@
 import { ArrowIcon } from '@/components/ArrowIcon';
 import Link from 'next/link';
 import { requireAdminAccess } from '@/lib/admin/authorize';
-import { getSupabaseAdmin } from '@/lib/supabase/admin';
+import { getDatabase } from '@/lib/db/client';
 import { readAllRows } from '@/lib/admin/read-all';
 import { buildAcquisitionReport,type AcquisitionLead } from '@/lib/marketing/acquisition-report';
 import { SERVICES } from '@config/services';
@@ -13,7 +13,7 @@ export default async function AcquisitionPage() {
  await requireAdminAccess();
  const header=<AdminPageHeader title="Acquisition" description="See which channels, landing pages and service areas produce requests. Cohort: requests created in the last 30 days; archived tests are excluded."/>;
  if(process.env.ENABLE_LAUNCH_PIPELINE!=='true')return <>{header}<p className={styles.empty}>Acquisition reporting is not enabled in this environment.</p></>;
- const db=getSupabaseAdmin();
+ const db=getDatabase();
  // eslint-disable-next-line react-hooks/purity
  const since=new Date(Date.now()-30*86400000).toISOString();
  let leads:AcquisitionLead[];let unsent:number;

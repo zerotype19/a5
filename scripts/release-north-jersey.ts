@@ -1,3 +1,7 @@
+// Retained as historical evidence. Stop before any former-database read or write.
+import { getSupabaseAdmin as retiredSupabase } from "../src/lib/supabase/admin.ts";
+retiredSupabase();
+
 /** Exact, owner-authorized North Jersey release. Default is read-only; --publish performs writes. */
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';

@@ -1,3 +1,7 @@
+// Retained as historical evidence. Stop before any former-database read or write.
+import { getSupabaseAdmin as retiredSupabase } from "../src/lib/supabase/admin.ts";
+retiredSupabase();
+
 /**
  * Apply the owner-approved 22-page authority tranche to the live database.
  * Does not insert problem entities. Does not publish any other page.

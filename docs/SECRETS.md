@@ -4,13 +4,21 @@ This file lists **secret and configuration NAMES only**.
 
 Actual values belong in environment configuration (local `.env`, preview/staging secrets, production secrets). Never place credentials in source code, Git, documentation bodies, issues, task specs, AI prompts, or screenshots.
 
-## Supabase
+## Cloudflare runtime
 
 | Name | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL (public) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/public key (public; RLS-enforced; Auth + signed Storage) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key (server-only; never client-side) |
+| `DB` | Native D1 database binding, configured in Wrangler; no client key |
+| `LEAD_UPLOADS` | Private R2 bucket binding; no public bucket or S3 credentials |
+| `CF_ACCESS_TEAM_DOMAIN` | Verified Cloudflare Access team issuer |
+| `CF_ACCESS_AUD` | Exact Access application's audience |
+| `PHOTO_GRANT_SECRET` | Server-only HMAC secret, at least 32 characters, for scoped photo uploads |
+| `A5_STAGING` | `true` disables outbound email and marks the staging response non-indexable |
+| `A5_WRITE_FREEZE` | `true` blocks mutations and outbound email during a controlled cutover |
+
+Supabase runtime settings (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) are retired. Do not set them for the migrated application. The retained historical helper fails closed even when an old environment file is loaded. Preserve original migration evidence and protected recovery material separately; remove old deployed credentials only as part of verified cutover/decommissioning.
+
+See [Access and private storage](migration/AUTH-STORAGE.md) for identity mapping, upload capabilities and optional **time-bounded** legacy grant verification. Legacy verification settings are unnecessary when the write freeze and drain eliminate in-flight old uploads.
 
 ## Email (Resend)
 
@@ -43,9 +51,9 @@ Actual values belong in environment configuration (local `.env`, preview/staging
 
 ## Build-time public values vs runtime secrets
 
-`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are read while `vite build` runs and inlined into the Worker bundle. Set them in the build environment for the target being deployed. A preview build must not be promoted to production.
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `NEXT_PUBLIC_GA_MEASUREMENT_ID` are read while `vite build` runs and inlined into the Worker bundle. Set them in the build environment for the target being deployed. A preview build must not be promoted to production.
 
-`SUPABASE_SERVICE_ROLE_KEY` and `TURNSTILE_SECRET_KEY` are Worker secrets. Wrangler stores them for the Worker. They are not build inputs and must not appear in client assets.
+`PHOTO_GRANT_SECRET`, `RESEND_API_KEY` and `TURNSTILE_SECRET_KEY` are Worker secrets. Wrangler stores them for the Worker. They are not build inputs and must not appear in client assets.
 
 ## If a credential is exposed
 
@@ -55,19 +63,21 @@ STOP → REVOKE → ROTATE → INVESTIGATE
 
 Deleting the exposed text alone is not sufficient.
 
-## Launch pipeline additions (October 7)
+## Feature flags carried forward from the October rollout
+
+Historical migration names below describe the original schema milestones. Their tables and guards are included in the verified D1 baseline; do not run historical Supabase migrations as a current deployment step.
 
 - ENABLE_LAUNCH_PIPELINE: server flag, default false; requires 20261007170000 migration before true. Applied and enabled in production.
 - ENABLE_OPERATIONS_ALERTS: explicit email worker flag, default false; requires delivery verification and a supervised scheduler.
 - OPERATIONS_ALERT_EMAIL: private operations notification recipient; configure at runtime, never a public build variable.
 - NEXT_PUBLIC_GA_MEASUREMENT_ID: existing public variable; valid G- ID enables the consent UI, not automatic consent. Configure GA4 stream as described in docs/launch/READINESS.md.
 
-Existing Resend and Supabase secrets are reused. The local preview uses only public content read configuration; do not copy production service-role or Turnstile secret keys into preview assets.
+Resend and Turnstile settings remain server-only. Staging uses isolated D1/R2 and disabled mail dispatch; never load production recipients into an enabled staging mail runner.
 
 - ENABLE_LEAD_OUTCOMES: default false; enable only after applying `20261007200000_a5_lead_outcomes.sql`. Supports audited outcomes, monetary values and due follow-ups. Disable to roll back UI access without deleting history.
 
 ## Vendor self-signup
-`ENABLE_VENDOR_SIGNUP=true` enables public submissions and admin signup reads. Default off. Apply `20261008030000_vendor_signup.sql` first. Existing Turnstile and Supabase credentials are reused; no new secrets.
+`ENABLE_VENDOR_SIGNUP=true` enables public submissions and admin signup reads. Default off. Apply `20261008030000_vendor_signup.sql` first. Existing Turnstile configuration and the D1 binding are used; no additional signup credentials.
 
 ## Connection network
 

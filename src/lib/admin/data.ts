@@ -1,6 +1,5 @@
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { LEAD_STATUSES, type LeadStatus } from "../db/schema.ts";
-import { LEAD_UPLOADS_BUCKET } from "../photos/constants.ts";
 import {
   formatServiceSelection,
   publicReferenceFromLeadId,
@@ -84,7 +83,7 @@ export async function loadDashboard(): Promise<{
   recent: LeadListRow[];
   totalLeads: number;
 }> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
 
   const { data: statusRows, error: statusErr } = await admin
     .from("leads")
@@ -114,7 +113,7 @@ export async function loadLeadList(options?: {
   status?: LeadStatus | null;
   serviceId?: string | null;
 }): Promise<LeadListRow[]> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
   let query = admin
     .from("leads")
     .select(
@@ -160,7 +159,7 @@ export async function loadLeadList(options?: {
 }
 
 export async function loadLeadDetail(leadId: string): Promise<LeadDetail | null> {
-  const admin = getSupabaseAdmin();
+  const admin = getDatabase();
 
   const { data: lead, error } = await admin
     .from("leads")
@@ -211,16 +210,7 @@ export async function loadLeadDetail(leadId: string): Promise<LeadDetail | null>
 
   const enriched = [];
   for (const photo of photos ?? []) {
-    const bucket = (photo.storage_bucket as string) || LEAD_UPLOADS_BUCKET;
     const path = photo.storage_path as string;
-    const { data: signed, error: signErr } = await admin.storage
-      .from(bucket)
-      .createSignedUrl(path, 60 * 15); // 15 minutes
-
-    if (signErr) {
-      console.error("[admin] signed read failed", signErr.message ?? "error");
-    }
-
     enriched.push({
       id: photo.id as string,
       storagePath: path,
@@ -228,7 +218,7 @@ export async function loadLeadDetail(leadId: string): Promise<LeadDetail | null>
       fileSize: Number(photo.file_size),
       originalFilename: (photo.original_filename as string | null) ?? null,
       createdAt: photo.created_at as string,
-      signedUrl: signed?.signedUrl ?? null,
+      signedUrl: `/admin/photos/${photo.id}`,
     });
   }
 
@@ -272,15 +262,9 @@ export async function loadLeadDetail(leadId: string): Promise<LeadDetail | null>
     ),
   ];
   const emailByUserId = new Map<string, string | null>();
-  for (const userId of creatorIds) {
-    const { data: userData, error: userErr } =
-      await admin.auth.admin.getUserById(userId);
-    if (userErr) {
-      console.error("[admin] note actor lookup", userErr.message ?? "error");
-      emailByUserId.set(userId, null);
-    } else {
-      emailByUserId.set(userId, userData.user?.email ?? null);
-    }
+  if (creatorIds.length) {
+    const actors = await admin.from("admin_identities").select("user_id,email").in("user_id", creatorIds);
+    for (const actor of actors.data ?? []) emailByUserId.set(String(actor.user_id), actor.email == null ? null : String(actor.email));
   }
 
   const notes: LeadNoteRow[] = (noteRows ?? []).map((row) => {
@@ -342,7 +326,7 @@ export function rejectPublicPhotoCredential(input: {
 
 export async function loadDueFollowUps() {
   if (process.env.ENABLE_LEAD_OUTCOMES !== "true") return null;
-  const {data,error,count} = await getSupabaseAdmin().from("leads")
+  const {data,error,count} = await getDatabase().from("leads")
     .select("id,follow_up_at,status",{count:"exact"}).is("archived_at",null).lte("follow_up_at",new Date().toISOString())
     .in("status",["QUALIFIED","ACCEPTED","CONTACTED","ESTIMATE"])
     .order("follow_up_at").order("id").limit(20);

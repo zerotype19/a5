@@ -1,13 +1,13 @@
 import {loadNetworkData} from '../network/data.ts';
 import {networkQueue} from '../network/queue.ts';
 import {loadVendorSignups} from '../vendor-signup/admin.ts';
-import {getSupabaseAdmin} from '../supabase/admin.ts';
+import {getDatabase} from '../db/client.ts';
 import {readAllRows} from './read-all.ts';
 import {loadVendorProgress,PROGRESS_LABELS} from '../opportunity/progress.ts';
 import {buildLeadWorkQueue,buildVendorWorkQueue,type QueueLead,type QueueAssignment,type QueueCapability} from './work-queue.ts';
 /** Protected layout authorizes all callers. Never imported by public pages. */
 export async function loadWorkQueue(){
- const db=getSupabaseAdmin();
+ const db=getDatabase();
  const fields=process.env.ENABLE_LEAD_OUTCOMES==='true'?'id,status,created_at,updated_at,follow_up_at':'id,status,created_at,updated_at';
  const [leads,assignments,capabilities,vendorRows,signups,network,progress,failedEmails]=await Promise.all([
   readAllRows((from,to)=>db.from('leads').select(fields).is('archived_at',null).in('status',['NEW','QUALIFIED','ASSIGNED','ACCEPTED','CONTACTED','ESTIMATE']).order('id').range(from,to),'admin_queue_leads') as unknown as Promise<QueueLead[]>,

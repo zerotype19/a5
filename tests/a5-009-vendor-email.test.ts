@@ -267,6 +267,13 @@ describe("A5-009 migration and routes", () => {
     assert.doesNotMatch(notify, /admin_assign_lead_to_vendor/);
     const load = readFileSync(join(root, "src/lib/opportunity/load.ts"), "utf8");
     assert.match(load, /hashOpportunityToken/);
-    assert.match(load, /createSignedUrl/);
+    assert.match(load, /`\/opportunity\/\$\{token\}\/photos\/\$\{photo\.id\}`/);
+    assert.doesNotMatch(load, /createSignedUrl|\.storage\./);
+    const photoRoute = readFileSync(join(root, "src/app/opportunity/[token]/photos/[id]/route.ts"), "utf8");
+    assert.match(photoRoute, /loadOpportunityPhoto/);
+    const photoAccess = readFileSync(join(root, "src/lib/photos/read-photo.ts"), "utf8");
+    assert.match(photoAccess, /opportunityAccess/);
+    assert.match(photoAccess, /revoked_at/);
+    assert.match(photoAccess, /photo\?\.lead_id === assignment\.data\.lead_id/);
   });
 });

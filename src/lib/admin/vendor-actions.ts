@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { LOCATIONS, type LocationId } from "../../../config/locations.ts";
 import { SERVICES, type ServiceId } from "../../../config/services.ts";
 import { isValidUsPhone } from "../../components/intake/validation.ts";
-import { getSupabaseAdmin } from "../supabase/admin.ts";
+import { getDatabase } from "../db/client.ts";
 import { VENDOR_STATUSES, type VendorStatus } from "../db/schema.ts";
 import { resolveAdminAccess } from "./authorize.ts";
 import { deliverVendorNotification } from "../opportunity/notify.ts";
@@ -97,7 +97,7 @@ export async function saveVendor(formData: FormData): Promise<void> {
     fail("Source URL must start with http:// or https://.");
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const { data, error } = await db.rpc("admin_upsert_vendor", {
     p_vendor_id: rawId && isUuid(rawId) ? rawId : null,
     p_business_name: businessName,
@@ -149,7 +149,7 @@ export async function assignLeadToVendor(formData: FormData): Promise<void> {
     redirect(`/admin/leads/${leadId || "invalid"}?${params.toString()}`);
   }
 
-  const db = getSupabaseAdmin();
+  const db = getDatabase();
   const [vendor,leadResult]=await Promise.all([loadVendor(vendorId),db.from('leads').select('service_id,location_id,archived_at').eq('id',leadId).single()]);
   if(!vendor||!hasVendorEmail(vendor.email)||leadResult.error||leadResult.data.archived_at||!isVendorEligible(vendor,{serviceId:leadResult.data.service_id,locationId:leadResult.data.location_id})){
     params.set('error','Choose an active vendor with email covering this service and town.');
