@@ -145,6 +145,7 @@ export async function loadEligibleVendors(
   },
   leadId?: string,
 ): Promise<VendorCoverage[]> {
+  if (!lead.serviceId || !lead.locationId) return [];
   const vendors = (await loadVendors()).filter(vendor => hasVendorEmail(vendor.email) && isVendorEligible(vendor,lead));
   if (!leadId) return vendors;
   const admin = getDatabase();

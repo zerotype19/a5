@@ -4,6 +4,7 @@ import type { AssignmentRow, VendorCoverage } from "@/lib/admin/vendors";
 import { AssignmentVendorSelect } from "./AssignmentVendorSelect";
 import { assignLeadToVendor, sendVendorEmail } from "@/lib/admin/vendor-actions";
 import { isOpenAssignmentStatus } from "@/lib/admin/eligibility";
+import { missingClassification } from "@/lib/admin/missing-classification";
 import { formatAdminDateTime, formatStatus } from "@/lib/admin/format";
 import styles from "./admin.module.css";
 
@@ -25,14 +26,13 @@ export function LeadAssignmentPanel({
   assignments,
 }: Props) {
   const current = assignments.find((row) => isOpenAssignmentStatus(row.status));
+  const missing = missingClassification(serviceId, locationId);
 
   return (
     <section id="assignment" className={styles.section} aria-labelledby="assignment-heading">
       <h2 id="assignment-heading" className={styles.sectionTitle}>
         3. Assign & notify
       </h2>
-      <p className={styles.mutedCopy}>Only active vendors with email and matching service and town coverage appear below. Choose one to forward the free lead. No prior vendor confirmation or availability check is required. Email failures remain actionable; Accept/Pass records the response after forwarding.</p>
-      {status === "NEW" && <p className={styles.empty}>Qualify the request in step 2 to choose a provider.</p>}
       {current ? (
         <div className={styles.panel}>
           <h3>Current assignment</h3>
@@ -52,6 +52,9 @@ export function LeadAssignmentPanel({
             <dt>Passed</dt>
             <dd>{formatAdminDateTime(current.passedAt)}</dd>
           </dl>
+          {current.status === "ASSIGNED" && current.notificationStatus === "SENT" && (
+            <p className={styles.mutedCopy}>Waiting for the vendor to accept or pass. Sent means our email provider accepted the message. It doesn’t confirm the vendor opened it.</p>
+          )}
           {current.status === "ASSIGNED" && !current.vendorEmail ? (
             <p className={styles.empty}>
               Vendor email required before notification can be sent.
@@ -76,15 +79,23 @@ export function LeadAssignmentPanel({
           ) : null}
         </div>
       ) : null}
-      {status === "QUALIFIED" && !current ? (
-          eligible.length > 0 ? (
+      {!current && (status === "NEW" || status === "QUALIFIED") ? (
+          missing || status === "NEW" ? (
+            <p className={styles.empty}>
+              <a href="#qualify">Return to step 2</a> to {missing ? `save the ${missing}` : "qualify the lead"}.
+              {missing && status === "NEW" && " Then qualify the lead to choose a vendor."}
+            </p>
+          ) : eligible.length > 0 ? (
             <form className={styles.form} action={assignLeadToVendor}>
               <input type="hidden" name="leadId" value={leadId} />
+              <p className={styles.mutedCopy}>Choose one vendor who covers this service and town. Assigning the lead emails the vendor immediately.</p>
               <AssignmentVendorSelect vendors={eligible.map(({id,businessName,status,discoveryNotes,credentialsNotes,serviceIds,locationIds})=>({id,businessName,status,discoveryNotes,credentialsNotes,serviceMatch:serviceId?serviceIds.includes(serviceId):null,locationMatch:locationId?locationIds.includes(locationId):null}))} />
-              <SubmitButton pendingLabel="Assigning…">Assign vendor</SubmitButton>
+              <SubmitButton pendingLabel="Assigning…">Assign vendor & send email</SubmitButton>
             </form>
           ) : (
-            <p className={styles.empty}>No vendors with a usable email are available for this lead. Add a business email in Vendors; vendors who passed this lead remain excluded.</p>
+            <p className={styles.empty}>
+              No eligible vendor matches this service and town. <Link href="/admin/vendors">Check vendor coverage</Link> for an active vendor with a valid email. Vendors who passed on this lead are excluded.
+            </p>
           )
       ) : null}
       <details className={styles.secondaryDetails}><summary>Assignment history ({assignments.length})</summary>

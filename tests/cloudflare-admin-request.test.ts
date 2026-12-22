@@ -1,7 +1,34 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isAdminRequestScope } from "../src/lib/auth/admin-request.ts";
+import { adminHostResponse, isAdminRequestScope } from "../src/lib/auth/admin-request.ts";
 import { getCloudflareEnv, getCloudflareRequestScope, withCloudflareEnv, withCloudflareRequest } from "../src/lib/cloudflare/context.ts";
+
+test("bare admin bookmarks take operators to the protected host and preserve the requested page", () => {
+  for (const path of ["/admin", "/admin/login", "/admin/queue?page=2", "/admin/leads/fixture", "/admin//other.example"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const response = adminHostResponse(new URL("https://a5homeservices.com" + path), method, false);
+      assert.equal(response?.status, 302);
+      assert.equal(response.headers.get("Location"), "https://www.a5homeservices.com" + path);
+      assert.match(response.headers.get("Cache-Control") ?? "", /no-store/);
+      assert.equal(response.body, null);
+      assert.equal(adminHostResponse(new URL("https://www.a5homeservices.com" + path), method, false), null);
+    }
+  }
+});
+
+test("admin redirects are limited to bare-host navigation", () => {
+  for (const method of ["POST", "PUT", "DELETE", "OPTIONS", "PATCH"]) {
+    const response = adminHostResponse(new URL("https://a5homeservices.com/admin/leads"), method, false);
+    assert.equal(response?.status, 404);
+    assert.equal(response.headers.has("Location"), false);
+  }
+  for (const host of ["preview.workers.dev", "a5homeservices.com.other.example"]) {
+    assert.equal(adminHostResponse(new URL(`https://${host}/admin`), "GET", false)?.status, 404);
+  }
+  assert.equal(adminHostResponse(new URL("https://preview.workers.dev/admin"), "GET", true), null);
+  assert.equal(adminHostResponse(new URL("https://www.a5homeservices.com/admin"), "POST", false), null);
+  assert.equal(adminHostResponse(new URL("https://a5homeservices.com/administrator"), "GET", false), null);
+});
 
 test("admin authority is confined to the canonical admin path, including server-action POSTs", () => {
   for (const pathname of ["/admin", "/admin/login", "/admin/leads/fixture", "/admin/photos/fixture"]) assert.equal(isAdminRequestScope({ hostname: "www.a5homeservices.com", pathname }, false), true);

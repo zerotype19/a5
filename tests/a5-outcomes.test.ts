@@ -50,7 +50,7 @@ INSERT INTO lead_notification_outbox(id,lead_id,kind,public_reference) VALUES('$
  it("uses its explicit database, stable idempotency key, service and town",async()=>{
   const db=fixture(),other=migrationDB();try{const request=(async(url,init)=>{
    assert.equal(String(url),'https://api.resend.com/emails');assert.equal(new Headers(init?.headers).get("Idempotency-Key"),`a5-operations-${jobId}`);
-   const payload=JSON.parse(String(init?.body));assert.deepEqual(payload.to,[baseEnv.OPERATIONS_ALERT_EMAIL]);assert.match(payload.subject,/Electrical in Florham Park/);assert.match(payload.text,/Service: Electrical\nLocation: Florham Park/);assert.match(payload.text,/admin\/leads\//);assert.doesNotMatch(payload.text,/homeowner@example|Please repair the outlets/);return response({id:"email-test"});
+   const payload=JSON.parse(String(init?.body));assert.deepEqual(payload.to,[baseEnv.OPERATIONS_ALERT_EMAIL]);assert.match(payload.subject,/Electrical in Florham Park/);assert.match(payload.text,/Service: Electrical\nLocation: Florham Park/);assert.ok(payload.text.includes(`https://www.a5homeservices.com/admin/leads/${leadId}`));assert.match(payload.text,/Sign in with your A5 admin email/);assert.match(payload.text,/save the service and town, then qualify/);assert.doesNotMatch(payload.text,/homeowner@example|Please repair the outlets/);return response({id:"email-test"});
   }) as typeof fetch;
    assert.deepEqual(await withCloudflareEnv({DB:other},()=>processOperationsAlerts({...baseEnv,DB:db},request)),{enabled:true,claimed:1,sent:1,failed:0});
    const saved=db.native.prepare('SELECT * FROM lead_notification_outbox WHERE id=?').all(jobId)[0];assert.equal(saved.status,'SENT');assert.equal(saved.attempts,1);assert.match(String(saved.sent_at),/\.\d{6}Z$/);assert.equal(other.native.prepare('SELECT count(*) n FROM lead_notification_outbox').all()[0].n,0);
@@ -70,7 +70,7 @@ INSERT INTO lead_notification_outbox(id,lead_id,kind,public_reference) VALUES('$
   }finally{db.close();}
  });
  it("sends a receipt only to the requesting homeowner without an admin link",async()=>{
-  const db=fixture('homeowner_receipt');try{let sends=0;const request=(async(url,init)=>{assert.equal(String(url),'https://api.resend.com/emails');sends++;const payload=JSON.parse(String(init?.body));assert.deepEqual(payload.to,['homeowner@example.invalid']);assert.match(payload.text,/electrical in Florham Park/);assert.doesNotMatch(payload.text,/admin\/|opportunity\//);return response({id:'receipt'});}) as typeof fetch;
+  const db=fixture('homeowner_receipt');try{let sends=0;const request=(async(url,init)=>{assert.equal(String(url),'https://api.resend.com/emails');sends++;const payload=JSON.parse(String(init?.body));assert.deepEqual(payload.to,['homeowner@example.invalid']);assert.match(payload.text,/electrical in Florham Park/);assert.doesNotMatch(payload.text,/admin\/|opportunity\/|admin email|Cloudflare|qualify/);return response({id:'receipt'});}) as typeof fetch;
    assert.equal((await processOperationsAlerts({...baseEnv,DB:db},request)).sent,1);assert.equal(sends,1);assert.equal(db.native.prepare("SELECT status FROM lead_notification_outbox WHERE kind='homeowner_receipt'").all()[0].status,'SENT');
   }finally{db.close();}
  });
