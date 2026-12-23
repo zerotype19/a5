@@ -15,7 +15,121 @@ async function makeVendor(db:SQLiteD1){const data=await rpc(db,'admin_upsert_ven
 async function assigned(db:SQLiteD1){const lead=await makeLead(db),vendor=await makeVendor(db);await rpc(db,'admin_classify_lead_location',{p_lead_id:lead,p_location_id:'florham-park',p_actor_user_id:actor});await rpc(db,'admin_transition_lead_status',{p_lead_id:lead,p_expected_status:'NEW',p_to_status:'QUALIFIED',p_event_type:'LeadQualified',p_actor_user_id:actor});const result=await rpc(db,'admin_assign_lead_to_vendor',{p_lead_id:lead,p_vendor_id:vendor,p_actor_user_id:actor});assert.equal(result[0].ok,true,JSON.stringify(result));return {lead,vendor,assignment:String(result[0].assignment_id)};}
 async function prepared(db:SQLiteD1){const ids=await assigned(db);const result=await rpc(db,'network_prepare_vendor_notification',{p_assignment_id:ids.assignment,p_token_hash:token,p_expires_at:new Date(Date.now()+3600000).toISOString(),p_actor_user_id:actor,p_acceptance_hours:1});assert.equal(result[0].ok,true,JSON.stringify(result));return ids;}
 
-test('all 26 application RPC names are explicit and unique',()=>{assert.equal(RPC_NAMES.length,26);assert.equal(new Set(RPC_NAMES).size,26);});
+test('all 27 application RPC names are explicit and unique',()=>{assert.equal(RPC_NAMES.length,27);assert.equal(new Set(RPC_NAMES).size,27);});
+
+async function sentAssignment(db: SQLiteD1) {
+  const {lead, assignment} = await assigned(db);
+  const args = {p_lead_id: lead, p_assignment_id: assignment, p_actor_user_id: actor};
+  const send = await rpc(db, 'admin_prepare_vendor_notification', {
+    ...args, p_token_hash: token, p_expires_at: new Date(Date.now() + 72 * 3600000).toISOString(),
+  });
+  assert.equal(send[0].ok, true);
+  assert.equal((await rpc(db, 'admin_finish_vendor_notification', {...args, p_status: 'SENT'}))[0].ok, true);
+  return args;
+}
+
+const releaseUnanswered = 'admin_release_unanswered_assignment';
+
+test('release revokes a live offer immediately, retains history and waits for a manual replacement', async () => {
+  const db = setup();
+  try {
+    const args = await sentAssignment(db);
+    const before = count(db, 'lead_notification_outbox');
+    const attempts = await Promise.all([rpc(db, releaseUnanswered, args), rpc(db, releaseUnanswered, args)]);
+    assert.equal(attempts.filter(r => r[0].ok).length, 1);
+    assert.equal(attempts.filter(r => r[0].error_code === 'not_open').length, 1);
+    assert.equal(db.native.prepare('SELECT status FROM leads').all()[0].status, 'QUALIFIED');
+    assert.equal(count(db, 'lead_assignments'), 1);
+    const previous = db.native.prepare('SELECT * FROM lead_assignments').all()[0];
+    assert.equal(previous.status, 'CANCELLED');
+    assert.equal(previous.notification_status, 'SENT');
+    assert.ok(previous.notification_sent_at);
+    assert.equal(previous.passed_at, null);
+    const events = db.native.prepare("SELECT * FROM lead_status_events WHERE event_type='VendorAssignmentReleased'").all();
+    assert.equal(events.length, 1);
+    assert.equal(events[0].actor_user_id, actor);
+    assert.equal(events[0].from_status, 'ASSIGNED');
+    assert.equal(events[0].to_status, 'QUALIFIED');
+    assert.ok(String(events[0].note).includes(args.p_assignment_id));
+    assert.equal(db.native.prepare('SELECT revoked_at FROM assignment_capabilities').all()[0].revoked_at, events[0].occurred_at);
+    assert.equal(count(db, 'lead_notification_outbox'), before);
+    const replacement = await makeVendor(db);
+    const next = await rpc(db, 'admin_assign_lead_to_vendor', {...args, p_vendor_id: replacement});
+    assert.equal(next[0].ok, true);
+    for (const p_action of ['ACCEPT', 'PASS']) {
+      const reply = await rpc(db, 'vendor_respond_to_assignment', {p_action, p_token_hash: token});
+      assert.equal(reply[0].error_code, 'unavailable');
+    }
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'not_open');
+    assert.equal(db.native.prepare("SELECT vendor_id FROM lead_assignments WHERE status='ASSIGNED'").all()[0].vendor_id, replacement);
+  } finally { db.close(); }
+});
+
+test('release requires an active actor, correct unarchived lead and no pending send', async () => {
+  const db = setup();
+  try {
+    const {lead, assignment} = await prepared(db);
+    const args = {p_lead_id: lead, p_assignment_id: assignment, p_actor_user_id: actor};
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'notification_pending');
+    await rpc(db, 'admin_finish_vendor_notification', {...args, p_status: 'FAILED'});
+    assert.equal((await rpc(db, releaseUnanswered, {...args, p_lead_id: randomUUID()}))[0].error_code, 'not_open');
+    db.native.exec('UPDATE admin_users SET active=0');
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'forbidden');
+    db.native.exec("UPDATE admin_users SET active=1; UPDATE leads SET archived_at=datetime('now')");
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'not_open');
+    assert.equal(db.native.prepare('SELECT revoked_at FROM assignment_capabilities').all()[0].revoked_at, null);
+    db.native.exec('UPDATE leads SET archived_at=NULL');
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].ok, true);
+  } finally { db.close(); }
+});
+
+test('a retry that starts after preflight blocks cancellation until delivery is resolved', async () => {
+  const db = setup();
+  try {
+    const {lead, assignment} = await assigned(db);
+    const args = {p_lead_id: lead, p_assignment_id: assignment, p_actor_user_id: actor};
+    db.beforeBatch = queries => {
+      if (!queries.some(q => q.startsWith('INSERT INTO _transaction_guards'))) return;
+      db.beforeBatch = undefined;
+      db.native.exec("UPDATE lead_assignments SET notification_status='PENDING'");
+    };
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'notification_pending');
+    assert.equal(db.native.prepare('SELECT status FROM lead_assignments').all()[0].status, 'ASSIGNED');
+    assert.equal(db.native.prepare('SELECT status FROM leads').all()[0].status, 'ASSIGNED');
+    assert.equal(count(db, '_transaction_guards'), 0);
+  } finally { db.close(); }
+});
+
+test('an acceptance that races a release wins if committed before the operator transaction', async () => {
+  const db = setup();
+  try {
+    const args = await sentAssignment(db);
+    db.beforeBatch = queries => {
+      if (!queries.some(q => q.startsWith('INSERT INTO _transaction_guards'))) return;
+      db.beforeBatch = undefined;
+      db.native.exec("UPDATE lead_assignments SET status='ACCEPTED',accepted_at=datetime('now'); UPDATE leads SET status='ACCEPTED'");
+    };
+    assert.equal((await rpc(db, releaseUnanswered, args))[0].error_code, 'not_open');
+    assert.equal(db.native.prepare('SELECT status FROM leads').all()[0].status, 'ACCEPTED');
+    assert.equal(db.native.prepare('SELECT revoked_at FROM assignment_capabilities').all()[0].revoked_at, null);
+    assert.equal(count(db, '_transaction_guards'), 0);
+  } finally { db.close(); }
+});
+
+test('failure to write the release history rolls back cancellation and link revocation', async () => {
+  const db = setup();
+  try {
+    const args = await sentAssignment(db);
+    db.native.exec(`CREATE TRIGGER reject_event BEFORE INSERT ON lead_status_events
+      WHEN NEW.event_type='VendorAssignmentReleased' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+    assert.equal((await executeRpc(db, releaseUnanswered, args)).error?.code, 'd1_operation_failed');
+    assert.equal(db.native.prepare('SELECT status FROM leads').all()[0].status, 'ASSIGNED');
+    assert.equal(db.native.prepare('SELECT status FROM lead_assignments').all()[0].status, 'ASSIGNED');
+    assert.equal(db.native.prepare('SELECT revoked_at FROM assignment_capabilities').all()[0].revoked_at, null);
+    assert.equal(count(db, '_transaction_guards'), 0);
+  } finally { db.close(); }
+});
+
 test('concurrent intake is one customer, lead, event and pair of notifications',async()=>{const db=setup();try{const args=intake();const result=await Promise.all(Array.from({length:12},()=>rpc(db,'submit_network_request',args)));assert.equal(new Set(result.map(r=>r[0].lead_id)).size,1);assert.equal(count(db,'customers'),1);assert.equal(count(db,'leads'),1);assert.equal(count(db,'lead_status_events'),1);assert.equal(count(db,'lead_notification_outbox'),2);assert.equal(count(db,'lead_acquisition'),1);assert.equal(count(db,'_transaction_guards'),0);}finally{db.close();}});
 test('retry preserves original contact, attribution and consent; wrapper fills legacy outbox once',async()=>{const db=setup();try{const args=intake();const first=await rpc(db,'submit_project_request',args);assert.equal(count(db,'lead_notification_outbox'),0);await rpc(db,'submit_network_request',{...args,p_full_name:'Changed',p_first_landing_page:'/changed'});await rpc(db,'submit_network_request',args);assert.equal(count(db,'customers'),1);assert.equal(count(db,'lead_notification_outbox'),2);const lead=db.native.prepare('SELECT * FROM leads WHERE id=?').all(first[0].lead_id as string)[0];assert.equal(lead.first_landing_page,'/services/electrical');assert.equal(lead.network_consent_version,null);assert.equal(db.native.prepare('SELECT full_name FROM customers').all()[0].full_name,'Owner Test');}finally{db.close();}});
 test('invalid intake is rejected without partial writes',async()=>{const db=setup();try{const r=await executeRpc(db,'submit_network_request',{...intake(),p_service_id:'invented'});assert.equal(r.error?.code,'22023');assert.equal(count(db,'customers'),0);assert.equal(count(db,'leads'),0);}finally{db.close();}});

@@ -2,8 +2,10 @@ import { SubmitButton } from "./SubmitButton";
 import Link from "next/link";
 import type { AssignmentRow, VendorCoverage } from "@/lib/admin/vendors";
 import { AssignmentVendorSelect } from "./AssignmentVendorSelect";
-import { assignLeadToVendor, sendVendorEmail } from "@/lib/admin/vendor-actions";
+import { assignLeadToVendor, releaseUnansweredAssignment, sendVendorEmail } from "@/lib/admin/vendor-actions";
+import { canReassignLead } from "@/lib/admin/reassignment";
 import { isOpenAssignmentStatus } from "@/lib/admin/eligibility";
+import { missingClassification } from "@/lib/admin/missing-classification";
 import { formatAdminDateTime, formatStatus } from "@/lib/admin/format";
 import styles from "./admin.module.css";
 
@@ -25,17 +27,17 @@ export function LeadAssignmentPanel({
   assignments,
 }: Props) {
   const current = assignments.find((row) => isOpenAssignmentStatus(row.status));
+  const previous = assignments[0]?.status === "CANCELLED" ? assignments[0] : null;
+  const missing = missingClassification(serviceId, locationId);
 
   return (
     <section id="assignment" className={styles.section} aria-labelledby="assignment-heading">
       <h2 id="assignment-heading" className={styles.sectionTitle}>
         3. Assign & notify
       </h2>
-      <p className={styles.mutedCopy}>Only active vendors with email and matching service and town coverage appear below. Choose one to forward the free lead. No prior vendor confirmation or availability check is required. Email failures remain actionable; Accept/Pass records the response after forwarding.</p>
-      {status === "NEW" && <p className={styles.empty}>Qualify the request in step 2 to choose a provider.</p>}
       {current ? (
         <div className={styles.panel}>
-          <h3>Current assignment</h3>
+          <h3>{current.responseOverdue ? "No response in 24 hours" : "Current assignment"}</h3>
           <dl className={styles.dl}>
             <dt>Vendor</dt>
             <dd><Link href={`/admin/vendors/${current.vendorId}`}>{current.vendorName}</Link></dd>
@@ -52,6 +54,9 @@ export function LeadAssignmentPanel({
             <dt>Passed</dt>
             <dd>{formatAdminDateTime(current.passedAt)}</dd>
           </dl>
+          {current.status === "ASSIGNED" && current.notificationStatus === "SENT" && (
+            <p className={styles.mutedCopy}>The vendor hasn’t accepted or passed. Sent means the email provider accepted the message. It doesn’t confirm the vendor opened it.</p>
+          )}
           {current.status === "ASSIGNED" && !current.vendorEmail ? (
             <p className={styles.empty}>
               Vendor email required before notification can be sent.
@@ -74,17 +79,36 @@ export function LeadAssignmentPanel({
           {current.notificationError ? (
             <p className={styles.empty}>Last email error: {current.notificationError}</p>
           ) : null}
+          {canReassignLead(status, current) && (
+            <form className={styles.actionBlock} action={releaseUnansweredAssignment}>
+              <input type="hidden" name="leadId" value={leadId} />
+              <input type="hidden" name="assignmentId" value={current.id} />
+              <p className={styles.mutedCopy}>
+                Reassigning ends {current.vendorName}’s access immediately. You’ll choose a new vendor before another email goes out.
+              </p>
+              <SubmitButton className={styles.primaryButton} pendingLabel="Closing previous link…">Reassign lead</SubmitButton>
+            </form>
+          )}
         </div>
       ) : null}
-      {status === "QUALIFIED" && !current ? (
-          eligible.length > 0 ? (
+      {!current && (status === "NEW" || status === "QUALIFIED") ? (
+          missing || status === "NEW" ? (
+            <p className={styles.empty}>
+              <a href="#qualify">Return to step 2</a> to {missing ? `save the ${missing}` : "qualify the lead"}.
+              {missing && status === "NEW" && " Then qualify the lead to choose a vendor."}
+            </p>
+          ) : eligible.length > 0 ? (
             <form className={styles.form} action={assignLeadToVendor}>
               <input type="hidden" name="leadId" value={leadId} />
-              <AssignmentVendorSelect vendors={eligible.map(({id,businessName,status,discoveryNotes,credentialsNotes,serviceIds,locationIds})=>({id,businessName,status,discoveryNotes,credentialsNotes,serviceMatch:serviceId?serviceIds.includes(serviceId):null,locationMatch:locationId?locationIds.includes(locationId):null}))} />
-              <SubmitButton pendingLabel="Assigning…">Assign vendor</SubmitButton>
+              {previous && <p className={styles.mutedCopy}>The previous link for {previous.vendorName} is closed. Choose a new vendor below.</p>}
+              <p className={styles.mutedCopy}>Assigning the lead emails the selected vendor immediately.</p>
+              <AssignmentVendorSelect previousVendorId={previous?.vendorId} vendors={eligible.map(({id,businessName,status,discoveryNotes,credentialsNotes,serviceIds,locationIds})=>({id,businessName,status,discoveryNotes,credentialsNotes,serviceMatch:serviceId?serviceIds.includes(serviceId):null,locationMatch:locationId?locationIds.includes(locationId):null}))} />
+              <SubmitButton pendingLabel="Assigning…">Assign vendor & send email</SubmitButton>
             </form>
           ) : (
-            <p className={styles.empty}>No vendors with a usable email are available for this lead. Add a business email in Vendors; vendors who passed this lead remain excluded.</p>
+            <p className={styles.empty}>
+              No eligible vendor matches this service and town. <Link href="/admin/vendors">Check vendor coverage</Link> for an active vendor with a valid email. Vendors who passed on this lead are excluded.
+            </p>
           )
       ) : null}
       <details className={styles.secondaryDetails}><summary>Assignment history ({assignments.length})</summary>

@@ -16,6 +16,30 @@ export async function finishNotification(db:D1Database,a:Args) {
  const now=stamp(),status=a.p_status,error=status==='FAILED'?(nullable(a.p_error)?.slice(0,300)||'delivery_failed'):null;
  await atomic(db,[check('not_pending',"EXISTS(SELECT 1 FROM lead_assignments WHERE id=? AND notification_status='PENDING')",a.p_assignment_id)],[sql("UPDATE lead_assignments SET notification_status=?,notification_sent_at=CASE WHEN ?='SENT' THEN ? ELSE notification_sent_at END,notification_error=? WHERE id=?",status,status,now,error,a.p_assignment_id)]);return ok();
 }
+/** Operator-initiated release. A response or send that wins the race blocks cancellation. */
+export async function releaseUnansweredAssignment(db: D1Database, args: Args) {
+  const { p_lead_id: lead, p_assignment_id: assignment, p_actor_user_id: actor } = args;
+  const now = stamp();
+  await atomic(db, [
+    activeActor(actor),
+    check('not_open', `EXISTS (
+      SELECT 1 FROM lead_assignments a JOIN leads l ON l.id=a.lead_id
+      WHERE a.id=? AND l.id=? AND l.archived_at IS NULL
+        AND l.status='ASSIGNED' AND a.status='ASSIGNED'
+        AND a.accepted_at IS NULL AND a.passed_at IS NULL
+    )`, assignment, lead),
+    check('notification_pending',
+      "NOT EXISTS(SELECT 1 FROM lead_assignments WHERE id=? AND notification_status='PENDING')", assignment),
+  ], [
+    sql('UPDATE assignment_capabilities SET revoked_at=? WHERE assignment_id=? AND revoked_at IS NULL', now, assignment),
+    sql("UPDATE lead_assignments SET status='CANCELLED' WHERE id=?", assignment),
+    sql("UPDATE leads SET status='QUALIFIED',updated_at=? WHERE id=?", now, lead),
+    event(lead, 'ASSIGNED', 'QUALIFIED', 'VendorAssignmentReleased', actor,
+      `Released unanswered assignment ${assignment} for manual reassignment.`, now),
+  ]);
+  return ok();
+}
+
 export async function respondAssignment(db:D1Database,name:string,a:Args) {
  if(!isHash(a.p_token_hash)||!['ACCEPT','PASS'].includes(text(a.p_action)))fail('unavailable');
  const now=stamp(),hash=a.p_token_hash;

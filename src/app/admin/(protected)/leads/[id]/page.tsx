@@ -5,7 +5,9 @@ import {VendorSuggestions} from '@/components/network/VendorSuggestions';
 import { ArrowIcon } from "@/components/ArrowIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { loadLeadDetail } from "@/lib/admin/data";
+import { loadLeadDetail, type LeadDetail } from "@/lib/admin/data";
+import { missingClassification } from "@/lib/admin/missing-classification";
+import { canReassignLead } from "@/lib/admin/reassignment";
 import {
   formatAdminDateTime,
   formatStatus,
@@ -21,19 +23,31 @@ import {
 } from "@/lib/admin/vendors";
 import styles from "@/components/admin/admin.module.css";
 
-function nextAction(status: string, assignments: AssignmentRow[]): string {
+function nextAction(lead: LeadDetail, assignments: AssignmentRow[], matchingVendors: number): string {
   const open = assignments.find((row) => isOpenAssignmentStatus(row.status));
-  switch (status) {
+  const missing = missingClassification(lead.serviceId, lead.locationId);
+  if ((lead.status === "NEW" || lead.status === "QUALIFIED") && missing) {
+    return `Save the ${missing} in step 2 before ${lead.status === "NEW" ? "qualifying the lead" : "choosing a vendor"}.`;
+  }
+  switch (lead.status) {
     case "NEW":
-      return "Next: review the request, classify the service and town, then qualify.";
+      return "Review the request, then click Qualify lead in step 2.";
     case "QUALIFIED":
-      return "Next: assign a vendor.";
+      if (open) return "Review the current assignment in step 3.";
+      return matchingVendors > 0
+        ? "Choose a vendor in step 3. Assigning the lead emails the vendor immediately."
+        : "No vendors match the saved service and town. Check coverage in step 3.";
     case "ASSIGNED":
+      if (canReassignLead(lead.status, open) && open?.notificationStatus === "SENT") {
+        return open.responseOverdue
+          ? "No response in 24 hours. Review the assignment or reassign the lead in step 3."
+          : "Waiting for a vendor response. You can reassign this lead in step 3.";
+      }
       if (!open?.vendorEmail) {
         return "Next: this vendor has no email, so notification cannot be sent.";
       }
       if (open.notificationStatus === "SENT") {
-        return "Next: the vendor email was sent. Wait for accept or pass.";
+        return "Email sent. The vendor can review the lead without signing in. Accepting reveals the homeowner’s details.";
       }
       if (
         open.notificationStatus === "FAILED" ||
@@ -105,11 +119,11 @@ export default async function AdminLeadDetailPage({
           Created {formatAdminDateTime(lead.createdAt)}
         </p>
         <p className={styles.nextAction}>
-          {nextAction(lead.status, assignments)}
+          {nextAction(lead, assignments, eligibleVendors.length)}
         </p>
       </header>
 
-      <nav className={styles.workflowNav} aria-label="Lead workflow"><a href="#review">1. Review</a><a href="#qualify">2. Qualify</a><a href="#assignment">3. Handoff</a>{process.env.ENABLE_NETWORK_FOLLOWUP==='true'&&<a href="#network">4. Connection</a>}<a href="#followup">{process.env.ENABLE_NETWORK_FOLLOWUP==='true'?'5':'4'}. Outcome</a><a href="#notes">Notes</a></nav>
+      <nav className={styles.workflowNav} aria-label="Lead workflow"><a href="#review">1. Review</a><a href="#qualify">2. Classify & qualify</a><a href="#assignment">3. Assign & notify</a>{process.env.ENABLE_NETWORK_FOLLOWUP==='true'&&<a href="#network">4. Connection</a>}<a href="#followup">{process.env.ENABLE_NETWORK_FOLLOWUP==='true'?'5':'4'}. Outcome</a><a href="#notes">Notes</a></nav>
       <h2 id="review" className={styles.sectionTitle}>1. Review the request</h2>
       <div className={styles.detailGrid}>
         <section className={styles.panel} aria-labelledby="customer-heading">
@@ -191,7 +205,7 @@ export default async function AdminLeadDetailPage({
       )}
 
       <LeadOperationsPanels lead={lead}>
-      {lead.status === "QUALIFIED" && <VendorSuggestions vendors={eligibleVendors} serviceId={lead.serviceId} locationId={lead.locationId}/>}
+      {lead.status === "QUALIFIED" && eligibleVendors.length > 0 && <VendorSuggestions vendors={eligibleVendors} serviceId={lead.serviceId} locationId={lead.locationId}/>}
         <LeadAssignmentPanel
         leadId={lead.id}
         status={lead.status}
