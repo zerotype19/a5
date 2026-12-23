@@ -47,6 +47,7 @@ See [Access and private storage](migration/AUTH-STORAGE.md) for identity mapping
 | `ENABLE_VENDOR_SCORING` | `false` | Vendor scoring |
 | `ENABLE_SMS` | `false` | SMS communications |
 | `ENABLE_AUTOMATIC_ROUTING` | `false` | Automatic vendor routing |
+| `ENABLE_LEAD_REASSIGNMENT` | `false` | Manual release of unanswered assignments in A5 Operations. Enabled in production independently of network follow-up. |
 | `ENABLE_PROGRAMMATIC_PUBLISHING` | `false` | Programmatic content publishing |
 
 ## Build-time public values vs runtime secrets

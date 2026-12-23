@@ -9,6 +9,7 @@ export type CloudflareEnvironment = {
   PHOTO_GRANT_LEGACY_SECRET?: string;
   PHOTO_GRANT_LEGACY_EXPIRES_AT?: string;
   ENABLE_OPERATIONS_ALERTS?: string;
+  ENABLE_LEAD_REASSIGNMENT?: string;
   OPERATIONS_ALERT_EMAIL?: string;
   RESEND_API_KEY?: string;
   A5_WRITE_FREEZE?: string;

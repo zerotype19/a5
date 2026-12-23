@@ -60,3 +60,7 @@ The owner approved network branding, a limited preview before per-opportunity ac
 Owner now requires the assignment selector to show only ACTIVE vendors with a usable email matching both service and town; this supersedes the open service/geography/status selection above. No availability/capacity gate is restored. Owner explicitly authorizes setting existing real businesses with usable email Active. Selection remains manual and pass exclusions remain.
 
 Owner also authorizes vendor-reported contact, estimate, scheduling, completion, disqualification and unreachable-customer updates on an accepted opportunity's existing private link. Reports preserve history and do not automatically change the lead lifecycle, verify fulfillment, award ratings, or send follow-up emails. Separate ENABLE_VENDOR_PROGRESS controls this feature; ENABLE_NETWORK_FOLLOWUP remains false.
+
+## December 23 owner decision — unanswered requests
+
+After 24 hours from a successful vendor notification, flag an unanswered request for review. An authenticated operator may release an unanswered assignment before or after link expiry. Revoke the previous access, record the cancellation and return the lead to Qualified in one transaction. Only the operator chooses and emails the next vendor. The 24-hour reminder leaves the original link and assignment intact until an operator acts or the link expires. Existing protections for accepted leads and exclusions for vendors who passed remain in place. This control is independent of network follow-up.

@@ -2,6 +2,7 @@ import {loadNetworkData} from '../network/data.ts';
 import {networkQueue} from '../network/queue.ts';
 import {loadVendorSignups} from '../vendor-signup/admin.ts';
 import {getDatabase} from '../db/client.ts';
+import {isReassignmentEnabled} from './reassignment.ts';
 import {readAllRows} from './read-all.ts';
 import {loadVendorProgress,PROGRESS_LABELS} from '../opportunity/progress.ts';
 import {buildLeadWorkQueue,buildVendorWorkQueue,type QueueLead,type QueueAssignment,type QueueCapability} from './work-queue.ts';
@@ -20,9 +21,19 @@ export async function loadWorkQueue(){
  const vendors=vendorRows.map(v=>({id:v.id as string,businessName:v.business_name as string,status:v.status as string,email:v.email as string|null,phone:v.phone as string|null}));
  const now=new Date().toISOString();
  const tasks=networkQueue(network.assignments.map(a=>({...a,acceptance_due_at:a.acceptance_due_at??capabilities.find(c=>c.assignment_id===a.id)?.expires_at??null})),network.reports,network.invitations,now).filter(task=>task.priority<3||!leads.find(l=>l.id===task.id)?.follow_up_at||Date.parse(leads.find(l=>l.id===task.id)!.follow_up_at!)<=Date.parse(now));
- const requestTasks=buildLeadWorkQueue(leads,assignments,capabilities,new Date().toISOString());
+ const requestTasks=buildLeadWorkQueue(leads,assignments,capabilities,now,isReassignmentEnabled());
  const progressByLead=new Map<string,typeof progress[number]>();
  for(const report of progress){const id=report.lead_assignments?.lead_id;if(id&&!progressByLead.has(id))progressByLead.set(id,report);}
- const requests=[...requestTasks.filter(r=>!tasks.some(t=>t.id===r.id)),...tasks.filter(t=>leads.some(l=>l.id===t.id))].map(task=>{const failure=failedEmails.find(e=>e.lead_id===task.id);if(failure)return {...task,action:'Review request email delivery',detail:`${failure.kind==='homeowner_receipt'?'Homeowner confirmation':'Operator alert'} failed. Open the request to inspect email status.`,priority:0};const report=progressByLead.get(task.id);if(!report)return task;return {...task,action:['DISQUALIFIED','UNREACHABLE'].includes(report.status)?'Review vendor update':task.action,detail:`Vendor reports: ${PROGRESS_LABELS[report.status]}. ${report.note}`,priority:['DISQUALIFIED','UNREACHABLE'].includes(report.status)?0:task.priority,since:report.created_at>task.since?report.created_at:task.since};}).sort((a,b)=>a.priority-b.priority||b.since.localeCompare(a.since));
+ const assignedIds=new Set(assignments.map(a=>a.lead_id));
+ const requests=[...requestTasks.filter(r=>!tasks.some(t=>t.id===r.id)),...tasks.filter(t=>leads.some(l=>l.id===t.id))].map(task=>{
+  const failure=failedEmails.find(e=>e.lead_id===task.id);
+  const deliveryIssue=failure?`${failure.kind==='homeowner_receipt'?'Homeowner confirmation':'Operator alert'} failed. Open the request to inspect email status.`:'';
+  // A prior vendor's report must not hide a new unanswered offer or a delivery issue.
+  if(assignedIds.has(task.id) && task.priority===0){
+   return failure?{...task,detail:`${task.detail} ${deliveryIssue}`}:task;
+  }
+  if(failure)return {...task,action:'Review request email delivery',detail:deliveryIssue,priority:0};
+  if(assignedIds.has(task.id))return task;
+  const report=progressByLead.get(task.id);if(!report)return task;return {...task,action:['DISQUALIFIED','UNREACHABLE'].includes(report.status)?'Review vendor update':task.action,detail:`Vendor reports: ${PROGRESS_LABELS[report.status]}. ${report.note}`,priority:['DISQUALIFIED','UNREACHABLE'].includes(report.status)?0:task.priority,since:report.created_at>task.since?report.created_at:task.since};}).sort((a,b)=>a.priority-b.priority||b.since.localeCompare(a.since));
  return{requests,vendors:[...signups.map(s=>({id:`signup-${s.id}`,kind:'vendor' as const,title:s.payload.businessName,action:'Review vendor signup',detail:`${s.payload.serviceIds.length} services · ${s.payload.locationIds.length} towns. Create or link a vendor record.`,href:`/admin/vendors/signups/${s.id}`,priority:2,since:s.created_at})),...buildVendorWorkQueue(vendors)]};
 }

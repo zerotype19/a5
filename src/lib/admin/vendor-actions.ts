@@ -8,6 +8,7 @@ import { isValidUsPhone } from "../../components/intake/validation.ts";
 import { getDatabase } from "../db/client.ts";
 import { VENDOR_STATUSES, type VendorStatus } from "../db/schema.ts";
 import { resolveAdminAccess } from "./authorize.ts";
+import { isReassignmentEnabled } from "./reassignment.ts";
 import { deliverVendorNotification } from "../opportunity/notify.ts";
 
 import {loadVendor} from "./vendors.ts";
@@ -138,6 +139,36 @@ export async function saveVendor(formData: FormData): Promise<void> {
   }
 }
 
+/** Revoke the current offer only. A separate, explicit assignment sends the next email. */
+export async function releaseUnansweredAssignment(formData: FormData): Promise<void> {
+  const admin = await gateAdmin();
+  const leadId = String(formData.get("leadId") ?? "");
+  const assignmentId = String(formData.get("assignmentId") ?? "");
+  if (!isReassignmentEnabled() || !isUuid(leadId) || !isUuid(assignmentId)) {
+    redirect("/admin/queue");
+  }
+  const path = `/admin/leads/${leadId}`;
+  const { data, error } = await getDatabase().rpc("admin_release_unanswered_assignment", {
+    p_lead_id: leadId,
+    p_assignment_id: assignmentId,
+    p_actor_user_id: admin.userId,
+  });
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { ok?: boolean; error_code?: string }
+    | undefined;
+  if (error || !row?.ok) {
+    const message = row?.error_code === "not_open"
+      ? "This assignment is no longer open for reassignment. Check the latest vendor response."
+      : row?.error_code === "notification_pending"
+        ? "The vendor email is still sending. Refresh before reassigning."
+        : "Couldn’t confirm the release. Check the current assignment before trying again.";
+    redirect(`${path}?${new URLSearchParams({ error: message })}`);
+  }
+  for (const page of [path, "/admin/leads", "/admin/queue", "/admin"]) revalidatePath(page);
+  const notice = "Previous link revoked. Select a vendor in step 3 to send the lead.";
+  redirect(`${path}?${new URLSearchParams({ notice })}#assignment`);
+}
+
 export async function assignLeadToVendor(formData: FormData): Promise<void> {
   const admin = await gateAdmin();
   const leadId = String(formData.get("leadId") ?? "");
@@ -190,6 +221,7 @@ export async function assignLeadToVendor(formData: FormData): Promise<void> {
   const delivery = await deliverVendorNotification(row.assignment_id, admin.userId);
   revalidatePath(`/admin/leads/${leadId}`);
   revalidatePath("/admin/leads");
+  revalidatePath("/admin/queue");
   revalidatePath("/admin");
   params.set(
     "notice",
@@ -213,6 +245,7 @@ export async function sendVendorEmail(formData: FormData): Promise<void> {
   }
   const delivery = await deliverVendorNotification(assignmentId, admin.userId);
   revalidatePath(`/admin/leads/${leadId}`);
+  revalidatePath("/admin/queue");
   if (delivery.ok) {
     params.set("notice", "Vendor email sent.");
   } else if (delivery.code === "vendor_email_required") {

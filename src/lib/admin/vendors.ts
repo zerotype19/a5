@@ -9,6 +9,7 @@ import type {
   VendorStatus,
 } from "../db/schema.ts";
 import { isVendorEligible, withoutPassedVendors } from "./eligibility.ts";
+import { isUnansweredOverdue } from "./unanswered.ts";
 
 export type VendorCoverage = {
   id: string;
@@ -44,6 +45,7 @@ export type AssignmentRow = {
   notificationStatus: NotificationStatus | null;
   notificationAttemptedAt: string | null;
   notificationSentAt: string | null;
+  responseOverdue: boolean;
   notificationError: string | null;
 };
 
@@ -173,6 +175,7 @@ export async function loadLeadAssignments(leadId: string): Promise<AssignmentRow
     .eq("lead_id", leadId)
     .order("assigned_at", { ascending: false });
   if (error) throw new Error(`admin_assignments:${error.code ?? "error"}`);
+  const now = Date.now();
   return (data ?? []).map((row) => {
     const vendor = row.vendors as
       | { business_name: string; email: string | null }
@@ -180,6 +183,7 @@ export async function loadLeadAssignments(leadId: string): Promise<AssignmentRow
       | null;
     const record = Array.isArray(vendor) ? vendor[0] : vendor;
     const notice = row.notification_status as string | null;
+    const sentAt = (row.notification_sent_at as string | null) ?? null;
     return {
       id: row.id as string,
       vendorId: row.vendor_id as string,
@@ -196,7 +200,8 @@ export async function loadLeadAssignments(leadId: string): Promise<AssignmentRow
           ? notice
           : null,
       notificationAttemptedAt: (row.notification_attempted_at as string | null) ?? null,
-      notificationSentAt: (row.notification_sent_at as string | null) ?? null,
+      notificationSentAt: sentAt,
+      responseOverdue: row.status === "ASSIGNED" && notice === "SENT" && isUnansweredOverdue(sentAt, now),
       notificationError: (row.notification_error as string | null) ?? null,
     };
   });

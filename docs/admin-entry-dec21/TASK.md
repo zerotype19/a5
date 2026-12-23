@@ -5,3 +5,7 @@ The owner reported a new lead and could not sign in or find the assignment contr
 The owner subsequently requested town prefill from ZIP during classification. Use public NJ address aggregates for a local suggestion. Keep multiple matches easy to choose and make clear a postal town may differ from the job site. Preserve any saved value and keep the existing manual save before a town affects eligibility. This is limited to the admin form.
 
 Verify bare and canonical hosts, private boundary, alternate host denial, and manual steps with missing and complete coverage. Run required checks. Use an isolated branch and PR for owner-controlled release.
+
+## December 23 owner-approved release
+
+Deploy the ZIP work with manual reassignment of an unanswered lead and a high-priority work queue reminder at 24 hours after sending. Reassign lead closes the current offer and revokes its links immediately, then the operator chooses and emails a replacement separately. Keep accepted and passed assignments protected. Never reassign from a timer, send reminders or change an existing lead during release verification.

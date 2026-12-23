@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadLeadDetail, type LeadDetail } from "@/lib/admin/data";
 import { missingClassification } from "@/lib/admin/missing-classification";
+import { canReassignLead } from "@/lib/admin/reassignment";
 import {
   formatAdminDateTime,
   formatStatus,
@@ -37,6 +38,11 @@ function nextAction(lead: LeadDetail, assignments: AssignmentRow[], matchingVend
         ? "Choose a vendor in step 3. Assigning the lead emails the vendor immediately."
         : "No vendors match the saved service and town. Check coverage in step 3.";
     case "ASSIGNED":
+      if (canReassignLead(lead.status, open) && open?.notificationStatus === "SENT") {
+        return open.responseOverdue
+          ? "No response in 24 hours. Review the assignment or reassign the lead in step 3."
+          : "Waiting for a vendor response. You can reassign this lead in step 3.";
+      }
       if (!open?.vendorEmail) {
         return "Next: this vendor has no email, so notification cannot be sent.";
       }
